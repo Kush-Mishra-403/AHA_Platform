@@ -1,0 +1,85 @@
+{
+  "as_of": "2026-12-01",
+  "price_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "_units": "Prices are US dollars per million tokens.",
+
+  "models": {
+    "claude-haiku-5-5":  {"name": "Claude Haiku 5.5",  "input": 0.10, "output": 0.50, "cache_read": 0.01, "note": "Price for prompts up to 100,000 tokens."},
+    "claude-sonnet-5-5": {"name": "Claude Sonnet 5.5", "input": 2.00, "output": 10.00, "cache_read": 0.10, "note": ""},
+    "claude-opus-5-5":   {"name": "Claude Opus 5.5",   "input": 4.00, "output": 20.00, "cache_read": 0.20, "note": ""},
+    "claude-fable-5-2":  {"name": "Claude Fable 5.2",  "input": 8.00, "output": 40.00, "cache_read": 0.20, "note": "Most capable; not needed for page coding."}
+  },
+  "batch_discount": 0.5,
+
+  "corpus": {
+    "_source": "Measured from the project's document inventory (19 Nov 2026) and the appendix analysis (30 Nov 2026).",
+    "hospitals_selected": 492,
+    "hospitals_with_files": 460,
+    "hospitals_complete": 333,
+    "chna_is_files": 791,
+    "chna_is_unique_documents": 719,
+    "chna_is_pages_unique": 44100,
+    "chna_is_core_pages": 31703,
+    "chna_is_core_words": 6962272,
+    "chna_pages_all": 40120,
+    "chna_pages_core": 27485,
+    "form990_files": 419,
+    "form990_pages": 31909,
+    "form990_words": 20078673,
+    "per_hospital": {
+      "raw_pages":  {"p10": 109, "median": 168, "mean": 198, "p90": 317},
+      "raw_words":  {"p10": 42347, "median": 64932, "mean": 77500, "p90": 129769},
+      "core_pages": {"p10": 26, "median": 59, "mean": 79, "p90": 141},
+      "core_words": {"p10": 5100, "median": 14030, "mean": 17792, "p90": 34337}
+    }
+  },
+
+  "examples": [
+    {"id": "example-small", "label": "Small packet", "stratum": "rural, under 25 beds",
+     "chna_pages": 43, "chna_core_pages": 35, "is_pages": 3, "form990_pages": 66,
+     "raw_pages": 112, "raw_words": 42260, "core_pages": 38, "core_words": 7851},
+    {"id": "example-mid", "label": "Mid-sized packet", "stratum": "rural, under 25 beds",
+     "chna_pages": 119, "chna_core_pages": 77, "is_pages": 33, "form990_pages": 62,
+     "raw_pages": 214, "raw_words": 64890, "core_pages": 110, "core_words": 25331},
+    {"id": "example-large", "label": "Large packet", "stratum": "rural, under 25 beds",
+     "chna_pages": 117, "chna_core_pages": 46, "is_pages": 10, "form990_pages": 129,
+     "raw_pages": 256, "raw_words": 130909, "core_pages": 56, "core_words": 8431,
+     "note": "Small core, huge tax filing. The Form 990 is a 32-facility system filing; it is 86% of the packet's words and the pipeline reads one table from it."}
+  ],
+
+  "assumptions": {
+    "tokens_per_word": 1.75,
+    "_tokens_per_word": "Estimate. Current Claude models produce about 30% more tokens than older ones for the same text. Replace with the free token-counting call once a key exists.",
+    "share_of_pages_kept": 0.70,
+    "_share_of_pages_kept": "Share of core pages left after prechecks. 68% in the coding exercise (one hospital).",
+    "per_page_call": {
+      "fresh_input_tokens": 1700,
+      "cached_tokens": 4900,
+      "output_tokens": 1700,
+      "_source": "Measured in the coding exercise: 9 coded pages of one hospital, 14-domain codebook, strongest model at high effort. Output includes the model's reasoning."
+    },
+    "per_document_call": {
+      "output_tokens": 6000,
+      "_source": "Assumption, not measured. Used only for the simple baseline (one call per document)."
+    },
+    "documents_per_hospital": 2
+  },
+
+  "passes": [
+    {"id": "plumbing",   "name": "Plumbing tests",                    "month": "Dec", "pages": 2050,  "model": "claude-haiku-5-5",  "batch": false, "note": "10 hospitals, 5 runs. Proves the code path cheaply."},
+    {"id": "prompt_dev", "name": "Prompt development",                "month": "Dec", "pages": 2460,  "model": "claude-sonnet-5-5", "batch": false, "note": "10 gold hospitals, 6 rounds. Not batched: answers are needed the same day."},
+    {"id": "gold_sonnet","name": "Gold-set validation: Sonnet",       "month": "Jan", "pages": 1230,  "model": "claude-sonnet-5-5", "batch": true,  "note": "30 hand-coded hospitals."},
+    {"id": "gold_opus",  "name": "Gold-set validation: Opus",         "month": "Jan", "pages": 1230,  "model": "claude-opus-5-5",   "batch": true,  "note": "Same 30 hospitals; tells us whether the stronger model is worth twice the price."},
+    {"id": "gold_haiku", "name": "Gold-set validation: Haiku",        "month": "Jan", "pages": 1230,  "model": "claude-haiku-5-5",  "batch": true,  "note": "Same 30 hospitals; tells us whether the cheapest model is enough."},
+    {"id": "full_1",     "name": "Full run",                          "month": "Jan", "pages": 22200, "model": "claude-sonnet-5-5", "batch": true,  "note": "Every kept core page of every unique CHNA and IS."},
+    {"id": "recode",     "name": "Re-code after codebook changes",    "month": "Feb", "pages": 11100, "model": "claude-sonnet-5-5", "batch": true,  "note": "Two rounds, each touching about a quarter of the pages."},
+    {"id": "final_gold", "name": "Final accuracy check",              "month": "Mar", "pages": 1230,  "model": "claude-sonnet-5-5", "batch": true,  "note": "Gold set again, on the frozen codebook."}
+  ],
+  "other_costs": [
+    {"id": "meaning",  "name": "Meaning checks on risky rows (Haiku)", "month": "Jan", "usd": 5},
+    {"id": "concepts", "name": "Codebook-gap rounds (Opus, 3 rounds)", "month": "Feb", "usd": 10},
+    {"id": "ask",      "name": "Dashboard and ask-the-data development", "month": "Apr", "usd": 20}
+  ],
+  "contingency": 0.2,
+  "budget": {"monthly_usd": 100, "months": ["Dec", "Jan", "Feb", "Mar", "Apr", "May"]}
+}

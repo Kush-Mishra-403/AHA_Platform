@@ -1,0 +1,120 @@
+SYNTHETIC SAMPLE DOCUMENT. All figures are invented. The line layout copies how the real
+e-file rendering of Schedule H reads as text: a row letter on its own line, the label, then one
+filled cell per line. Empty cells leave no trace.
+
+=== PAGE 1 ===
+Form 990
+Return of Organization Exempt From Income Tax
+Riverbend Community Hospital
+
+=== PAGE 2 ===
+SCHEDULE H
+(Form 990)
+Hospitals
+Part I
+Financial Assistance and Certain Other Community Benefits at Cost
+7
+Financial Assistance and Certain Other Community Benefits at Cost
+Financial Assistance and
+Means-Tested
+Government Programs
+(a) Number of activities or
+programs (optional)
+(b) Persons served
+(optional)
+(c) Total community
+benefit expense
+(d) Direct offsetting
+revenue
+(e) Net community
+benefit expense
+(f) Percent
+of total
+expense
+a
+Financial Assistance at cost
+(from Worksheet 1)  .
+.
+.
+812,450
+812,450
+1.930 %
+b
+Medicaid (from Worksheet 3,
+column a) .
+.
+.
+6,240,000
+4,910,000
+1,330,000
+3.170 %
+c
+Costs of other means-tested
+government programs (from
+Worksheet 3, column b)  .
+.
+d
+Total Financial Assistance and
+Means-Tested Government
+Programs .
+.
+.
+7,052,450
+4,910,000
+2,142,450
+5.100 %
+Other Benefits
+e
+Community health improvement
+services and community benefit
+operations (from Worksheet 4).
+6
+1,480
+386,200
+24,000
+362,200
+0.860 %
+f
+Health professions education
+(from Worksheet 5)  .
+.
+118,000
+118,000
+0.280 %
+g
+Subsidized health services (from
+Worksheet 6)   .
+.
+2
+1,960,000
+1,415,000
+545,000
+1.300 %
+h
+Research (from Worksheet 7)  .
+i
+Cash and in-kind contributions
+for community benefit (from
+Worksheet 8)   .
+.
+64,500
+64,500
+0.150 %
+j
+Total. Other Benefits
+.
+.
+2,528,700
+1,439,000
+1,089,700
+2.590 %
+k
+Total. Add lines 7d and 7j
+.
+9,581,150
+6,349,000
+3,232,150
+7.690 %
+8
+Part II
+Community Building Activities

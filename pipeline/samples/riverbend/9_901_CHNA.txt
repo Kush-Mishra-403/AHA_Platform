@@ -1,0 +1,128 @@
+SYNTHETIC SAMPLE DOCUMENT. Riverbend Community Hospital and Alder County do not exist.
+Written for this repository so the pipeline can be run without any real hospital document.
+
+=== PAGE 1 ===
+Riverbend Community Hospital
+2025 Community Health Needs Assessment
+
+=== PAGE 2 ===
+Table of Contents
+Letter from the Chief Executive .......... 3
+Community Served .......... 4
+Process and Methods .......... 5
+Community Input .......... 6
+Health Indicators .......... 8
+What We Heard .......... 9
+Prioritized Health Needs .......... 10
+Community Resources .......... 11
+Next Steps .......... 12
+Appendix A: Survey Instrument .......... 13
+Appendix B: Data Tables .......... 14
+
+=== PAGE 3 ===
+Letter from the Chief Executive
+
+Every three years Riverbend Community Hospital asks the people of Alder County what
+stands between them and good health. This report is what they told us. Over the past three
+years we provide free flu shot clinics at the county fair and at both senior centers.
+We are grateful to the 412 residents who answered the survey and to our partners at
+Alder County Public Health.
+
+=== PAGE 4 ===
+Community Served
+
+Riverbend Community Hospital is a 25-bed critical access hospital. For this assessment the
+hospital defined its community served as Alder County, where 87 percent of its patients live.
+The service area was determined from three years of inpatient and emergency department
+discharge records. Alder County is rural, with 18,400 residents spread across 1,900 square miles.
+
+=== PAGE 5 ===
+Process and Methods
+
+The assessment ran from January to June 2025. Data sources included the County Health
+Rankings, state vital records, hospital discharge data and a community survey. The methods
+used to analyse the survey were simple frequencies, compared with the 2022 results.
+The hospital contracted with the Northfork Rural Health Institute to analyse the data.
+
+=== PAGE 6 ===
+Community Input
+
+The hospital took community input from three sources. Staff met with the Alder County public
+health department in February and in April. Two focus groups were held with low-income
+residents and with members of the county's Spanish-speaking community. Residents reported
+that food insecurity has grown since the cannery closed. Participants described long waits
+for mental health appointments, with the nearest psychiatrist ninety miles away.
+No written comments were received on the 2022 assessment.
+
+=== PAGE 7 ===
+Photo: the 2025 community listening session at the Alder Grange hall.
+
+=== PAGE 8 ===
+Health Indicators
+
+Adult obesity in Alder County is 36 percent, above the state rate of 31 percent.
+Nineteen percent of adults report smoking, and vaping among high school students has doubled
+since 2022. The county has one primary care physician for every 2,900 residents.
+Deaths involving opioid overdose rose from four in 2021 to eleven in 2024.
+
+=== PAGE 9 ===
+What We Heard
+
+Survey respondents named the cost of housing as the hardest part of living in Alder County.
+Parents told us that childcare for infants is almost impossible to find, and that the lack
+of childcare keeps them from keeping medical appointments.
+Many older residents said that transportation to appointments is their largest barrier,
+because the county has no bus route north of the river.
+Several respondents asked for telehealth visits so they would not need to drive to the city.
+Families said the nearest dentist who accepts Medicaid is ninety minutes away, and that children go without dental care.
+Spanish-speaking residents said that an interpreter is rarely available at appointments.
+
+=== PAGE 10 ===
+Prioritized Health Needs
+
+A committee of hospital leaders, public health staff and residents ranked the significant
+health needs using three criteria: how many people are affected, how serious the harm is,
+and whether the hospital can make a difference. The prioritized needs are:
+
+1. Mental health and substance use
+2. Access to primary care
+3. Food security
+4. Childcare access
+5. Housing
+6. Transportation
+
+=== PAGE 11 ===
+Community Resources
+
+Existing community resources available to address these needs include the Alder County
+Food Bank, the Alder Housing Coalition and Northfork Counseling Center.
+The hospital's own resources include its rural health clinic and its financial assistance
+program, which covered 1,204 patients last year.
+
+=== PAGE 12 ===
+Next Steps
+
+The Board of Trustees adopted this assessment on 18 June 2025. The hospital will publish an
+implementation strategy by November 2025. Comments on this report can be sent to the
+community benefit office.
+
+=== PAGE 13 ===
+Appendix A: Survey Instrument
+
+1. In the past year, was there a time you worried about food insecurity in your household?
+2. How far do you travel for mental health care?
+3. Do you smoke or use tobacco products?
+4. Have you received a flu vaccine this season?
+
+=== PAGE 14 ===
+Appendix B: Data Tables
+
+Table B1. Survey responses by age group and by question, counts and percentages.
+Food insecurity 18-34 years 41 of 120. Housing cost burden 35-64 years 88 of 201.
+Mental health appointment wait over 30 days 65 and over 37 of 91.
+
+=== PAGE 15 ===
+Appendix C: Participating Organizations
+
+Alder County Food Bank food pantry, Alder Housing Coalition, Northfork Counseling Center,
+Alder County Public Health, Little Sprouts Early Learning Center, Alder Grange.

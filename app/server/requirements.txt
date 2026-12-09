@@ -1,0 +1,9 @@
+# The live version's server. The pipeline itself (../../pipeline) needs nothing beyond the standard library.
+flask>=3.0
+waitress>=3.0
+anthropic>=2.0
+pymupdf>=1.24
+python-docx>=1.1
+python-pptx>=1.0
+openpyxl>=3.1
+pillow>=10.0            # only for mock/build/build_demo.py, which makes the page pictures smaller

@@ -1,0 +1,37 @@
+# dependencies and builds
+node_modules/
+dist/
+dist-single/
+dist-live/
+dist-standalone/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# keys and local settings: never commit them
+.env
+.env.*
+*.local
+
+# real documents and data never enter this repository
+*.pdf
+*.zip
+*.xlsx
+*.docx
+data/local/
+**/data/local/
+/real/
+/Documents/
+
+# the mock's generated documents and data: rebuilt by mock/build/make_samples.py and mock/build/seed.py
+mock/samples/
+mock/data/
+mock/platform.html.tmp
+
+# the language file the page reader uses on scanned pages: fetched when first needed
+*.traineddata
+
+# working files of local tools
+.impeccable/
+.playwright-cli/

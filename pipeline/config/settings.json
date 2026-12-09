@@ -1,0 +1,138 @@
+{
+  "_readme": "Everything a person may want to change without touching code. See docs/02_architecture.md.",
+  "mode": "page",
+  "_mode": "page = one model call per kept page (best recall, checkable quotes). document = one call per document (cheapest, the simple baseline).",
+  "layers": {
+    "dedupe": true,
+    "ocr": true,
+    "appendix_split": true,
+    "prechecks": true,
+    "verify": true,
+    "routing": true,
+    "learning": true,
+    "codebook_loop": true
+  },
+  "_layers": "Each layer can be switched off to measure what it buys. With all layers off, the pipeline is the simple baseline: the document goes straight to the model with the codebook.",
+  "providers": {
+    "mock": {
+      "class": "commonthread.providers.mock:MockProvider",
+      "fault_every": 7
+    },
+    "anthropic": {
+      "class": "commonthread.providers.anthropic_provider:AnthropicProvider",
+      "api_key_env": "ANTHROPIC_API_KEY"
+    }
+  },
+  "_providers": "To add a provider: copy providers/template_provider.py, fill in complete(), add one entry here.",
+  "routing": {
+    "coding": {
+      "provider": "mock",
+      "model": "mock-coder",
+      "effort": "medium",
+      "batch": false
+    },
+    "document_facts": {
+      "provider": "mock",
+      "model": "mock-coder",
+      "effort": "medium",
+      "batch": false
+    },
+    "meaning_check": {
+      "provider": "mock",
+      "model": "mock-checker",
+      "effort": "low",
+      "batch": false
+    },
+    "concept_induction": {
+      "provider": "mock",
+      "model": "mock-coder",
+      "effort": "medium",
+      "batch": false
+    },
+    "ask": {
+      "provider": "mock",
+      "model": "mock-coder",
+      "effort": "low",
+      "batch": false
+    },
+    "page_read": {
+      "provider": "mock",
+      "model": "mock-reader",
+      "effort": "low",
+      "batch": false
+    },
+    "page_gate": {
+      "provider": "mock",
+      "model": "mock-checker",
+      "effort": "low",
+      "batch": false
+    },
+    "second_look": {
+      "provider": "mock",
+      "model": "mock-checker",
+      "effort": "low",
+      "batch": false
+    },
+    "strong_look": {
+      "provider": "mock",
+      "model": "mock-strong",
+      "effort": "medium",
+      "batch": false
+    },
+    "argue": {
+      "provider": "mock",
+      "model": "mock-strong",
+      "effort": "medium",
+      "batch": false
+    },
+    "reconsider": {
+      "provider": "mock",
+      "model": "mock-coder",
+      "effort": "medium",
+      "batch": false
+    },
+    "gap_check": {
+      "provider": "mock",
+      "model": "mock-coder",
+      "effort": "medium",
+      "batch": false
+    },
+    "report": {
+      "provider": "mock",
+      "model": "mock-coder",
+      "effort": "low",
+      "batch": false
+    }
+  },
+  "_routing": "Proposed real routing: page_read, coding, document_facts, gap_check, reconsider and concept_induction -> claude-sonnet-5-5; meaning_check, page_gate and second_look -> claude-haiku-5-5; strong_look and argue -> claude-opus-5-5. The server and the live command use this routing. batch is switched on for the classifying call when a run is sent as a batch.",
+  "vision": {
+    "mode": "needed",
+    "max_pages_per_document": 60
+  },
+  "_vision": "When a page image is read by a model. needed = scans and pages with little text beside charts or art. all = also every page with a large picture or chart. off = never.",
+  "features": {
+    "page_gate": false,
+    "argue_against": false,
+    "neighbour_pages": true,
+    "stronger_pass": false,
+    "verify_gaps": true,
+    "community_needs": "leave_out"
+  },
+  "_features": "The optional parts of a run. page_gate: a cheap first reading skips pages with nothing to classify. argue_against: the second reading is a stronger model arguing against the code. neighbour_pages: an unsure finding is read again with the neighbouring text its section needs. stronger_pass: an unsure finding is read by the strongest model before a person. verify_gaps: a need with no plan is searched for in the strategy before it is reported. community_needs: leave_out, own_category or priority.",
+  "budget": {
+    "allow_paid_calls": false,
+    "monthly_usd": 100,
+    "hard_stop": true
+  },
+  "review": {
+    "auto_accept_threshold": 0.6,
+    "_auto_accept_threshold": "Set from the first live run (one hospital, 1 Dec 2026): above 0.6, 62 of 64 findings were in a domain the pilot's human coder also used for that document. One hospital is thin evidence; re-check on the hand-coded set.",
+    "audit_sample_rate": 0.05,
+    "target_precision": 0.95,
+    "held_out_share": 0.2,
+    "quote_word_limit": 40
+  },
+  "prechecks": {
+    "min_words": 25
+  }
+}

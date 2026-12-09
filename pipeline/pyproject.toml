@@ -1,0 +1,22 @@
+[project]
+name = "commonthread"
+version = "0.1.0"
+description = "Reads a hospital's CHNA, implementation strategy and Form 990 Schedule H, and links need to strategy to resources with a quote behind every finding."
+requires-python = ">=3.10"
+dependencies = []          # the mock pipeline needs only the standard library
+
+[project.optional-dependencies]
+pdf = ["pymupdf"]          # reading real PDFs
+anthropic = ["anthropic"]  # the Claude provider (paid; off by default)
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["commonthread*"]

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common Thread, End to End</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#151a18,#e9eeec);--ink2:light-dark(#525c58,#a9b4b0);--line:light-dark(#36403c,#c2ccc8);--rule:light-dark(#dfe5e2,#26302c);--box:light-dark(#ffffff,#161d1a);--soft:light-dark(#fff3e2,#33291a);--loop:light-dark(#cf5a14,#ff9a5c);--hi:light-dark(#00463c,#7fe0c4);--head:light-dark(#00463c,#0a2e27);--headink:#ffffff;--headsub:#e6f5c8;
+  --on:light-dark(#0d7a43,#4fd08a);--off:light-dark(#6b7280,#9aa3b0);--choice:light-dark(#1f5fbf,#7fb0f7);--always:light-dark(#151a18,#e9eeec);
+  --w-admin:light-dark(#6d3fb0,#c3a2f4);--w-computer:light-dark(#4f5866,#aeb7c4);--w-ai:light-dark(#1f5fbf,#7fb0f7);--w-reviewer:light-dark(#b4560f,#f3a868);--w-second:light-dark(#0b7a75,#62d3cb);--w-everyone:light-dark(#151a18,#e9eeec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:var(--head);color:var(--headink);padding:clamp(28px,4vw,52px) 0 clamp(22px,3vw,36px)}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
+header p{margin:0;max-width:72ch;color:var(--headsub)}
+nav{position:relative;background:var(--bg);border-bottom:1px solid var(--rule);z-index:2}
+nav .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;padding-block:10px;font-size:14.5px}
+nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-bottom-color:var(--hi);outline:none}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.key{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px;color:var(--ink2);margin:22px 0 8px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{width:20px;height:13px;border:1.5px solid var(--line);border-radius:3px;background:var(--box)}
+.key i.dash{border-style:dashed}.key i.p{background:var(--soft)}
+.key i.l{width:26px;height:0;border:0;border-top:2px dashed var(--loop);border-radius:0;background:none}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:currentColor}
+.who-admin{color:var(--w-admin)}.who-computer{color:var(--w-computer)}.who-ai{color:var(--w-ai)}.who-reviewer{color:var(--w-reviewer)}.who-second{color:var(--w-second)}.who-everyone{color:var(--w-everyone)}
+.key .who{color:var(--ink2)}
+.key i.dot{width:10px;height:10px;border:0;border-radius:50%;background:currentColor}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap;line-height:1.5}
+.pill.on{color:var(--on)}.pill.off{color:var(--off)}.pill.choice{color:var(--choice)}.pill.always{color:var(--always)}
+.hint{font-size:14px;color:var(--ink2);margin:6px 0 0}
+figure{margin:12px 0 0}
+.chart{overflow-x:auto;padding-bottom:6px}
+.chart svg{display:block;width:100%;min-width:820px;height:auto;font-family:Inter,system-ui,sans-serif}
+figcaption{font-size:14px;color:var(--ink2);margin-top:8px;max-width:80ch}
+.zone{fill:none;stroke:var(--rule);stroke-width:1.2}
+.zt{font:700 15px "Inter Tight",Inter,sans-serif;fill:var(--ink)}.zs{font-size:13px;fill:var(--ink2)}
+.b rect.r,.b polygon{fill:var(--box);stroke:var(--line);stroke-width:1.6;transition:stroke .15s}
+.b.p rect.r{fill:var(--soft)}
+.b.sw rect.r{stroke-dasharray:6 4}
+.b .t{font-size:15.5px;font-weight:650;fill:var(--ink)}
+.b .s{font-size:13px;fill:var(--ink2)}
+.b .w{font-size:11.5px;font-weight:600}
+.b a{cursor:pointer}
+.o rect.box{fill:var(--box);stroke:var(--line);stroke-width:1.3;stroke-dasharray:5 4;transition:stroke .15s}
+.o.always rect.box{stroke-dasharray:none}
+.o .t{font-size:13.5px;fill:var(--ink)}
+.o rect.pl{fill:none;stroke-width:1.4}.o text.pl{font-size:11.5px;font-weight:700;stroke:none}
+.st-on{stroke:var(--on);fill:var(--on)}.st-off{stroke:var(--off);fill:var(--off)}.st-choice{stroke:var(--choice);fill:var(--choice)}.st-always{stroke:var(--always);fill:var(--always)}
+.hi rect.r,.hi polygon,.hi rect.box{stroke:var(--hi);stroke-width:2.6}
+.a{fill:none;stroke:var(--line);stroke-width:1.6}
+.a.l{stroke:var(--loop);stroke-dasharray:6 5}
+.a.d{stroke:var(--off);stroke-width:1.2;stroke-dasharray:2 4}
+.a.u{stroke:var(--bg);stroke-width:8}
+.lab{font-size:13px;fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.lab.l{fill:var(--loop);font-weight:600}
+main section{padding-top:clamp(28px,4vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 6px}
+.zlede{color:var(--ink2);margin:0 0 18px;max-width:75ch}
+.step{border-top:1px solid var(--rule);padding:20px 0 22px;display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:8px 36px}
+.step h3{font-size:19px;line-height:1.25;margin:0 0 6px}
+.meta{font-size:14px;color:var(--ink2);margin:0;display:grid;gap:3px}
+.meta b{color:var(--ink);font-weight:600}
+.step p{margin:0 0 10px;max-width:72ch}
+.feats{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:0;border-top:1px dashed var(--rule)}
+.feats li{display:grid;grid-template-columns:5.6rem minmax(0,1fr) minmax(0,11rem);gap:4px 16px;padding:10px 0;border-bottom:1px dashed var(--rule);font-size:15px}
+.feats li b{font-weight:650}
+.feats .cost{font-size:13.5px;color:var(--ink2)}
+@media(max-width:760px){.step{grid-template-columns:minmax(0,1fr)}.feats li{grid-template-columns:5.6rem minmax(0,1fr)}.feats .cost{grid-column:2}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:13px;color:var(--ink2);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{font-weight:600}
+td.c{text-align:center}
+dl{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);margin:0;border-top:1px solid var(--rule)}
+dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--rule)}
+dt{font-weight:650;padding-right:16px}dd{color:var(--ink2)}
+footer{color:var(--ink2);font-size:14px;padding:36px 0 48px}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dt{border-bottom:0;padding-bottom:0}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--ink2)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Common Thread, end to end: every step, who does it, and what you can switch</h1>
+    <p>From setting the tool up and uploading a hospital's three documents to the finished report. Each step says who acts. Beside it are the settings that change it, each marked with its default. Only an administrator can change settings, all under Settings.</p>
+  </div>
+</header>
+<nav aria-label="Sections"><div class="wrap scroll">
+  <a href="#chart">The chart</a><a href="#z-setup">Set up</a><a href="#z-read">Read</a><a href="#z-classify">Classify</a><a href="#z-check">Check</a><a href="#z-review">Review</a><a href="#z-learn">Learn</a><a href="#z-results">Results and report</a><a href="#switches">Every switch</a><a href="#words">Words</a>
+</div></nav>
+
+<main class="wrap">
+  <section id="chart" style="padding-top:8px">
+    <div class="key">
+      <span><i></i>Always happens</span>
+      <span><i class="dash"></i>A setting, or a step that can be switched</span>
+      <span><i class="p"></i>A person does it</span>
+      <span><i class="l"></i>The tool learns from people</span>
+      <span><b class="pill on">ON</b> on by default</span>
+      <span><b class="pill off">OFF</b> off by default</span>
+      <span><b class="pill choice">CHOICE</b> pick an option; default shown</span>
+      <span><b class="pill always">ALWAYS</b> built in, cannot be switched off</span>
+    </div>
+    <div class="key">
+      <span class="who"><i class="dot who-admin"></i>Administrator</span>
+      <span class="who"><i class="dot who-reviewer"></i>Reviewer</span>
+      <span class="who"><i class="dot who-second"></i>Second reviewer</span>
+      <span class="who"><i class="dot who-ai"></i>AI (Claude)</span>
+      <span class="who"><i class="dot who-computer"></i>The computer, no AI</span>
+    </div>
+    <p class="hint">Point at a step to light up its settings; click it to jump to its explanation.</p>
+    <figure>
+      <div class="chart"><svg id="flow" role="img" aria-label="Flowchart of the tool in seven zones. Set up: an administrator adds people, the key, a spending cap and alerts. Read: upload the three documents, read every page, read the tax form tables by script. Classify: test any waiting feedback, the AI tags each passage, the AI suggests codebook changes. Check: automatic checks, then passed and sure? Yes is accepted with no person. No or not sure goes to Review: a reviewer checks it with blind check passages mixed in, and chosen passages go to a second reviewer. Learn: corrections go into the change log and wait for the test before the next run. Results and report: everything accepted becomes the results and the report."></svg></div>
+      <figcaption>Solid boxes always happen; dashed boxes are settings, each marked with the default a new installation starts with. On the team's real platform today every switch is at its default; the spending cap is set to $37.50.</figcaption>
+    </figure>
+  </section>
+
+  <section id="z-setup">
+    <h2>Set up: once, before anything runs</h2>
+    <p class="zlede">An administrator prepares the tool. Nothing here touches a hospital's documents.</p>
+    <article class="step" id="s1">
+      <div><h3>1. Set up the tool</h3><p class="meta"><span><b>Who:</b> administrator</span><span><b>Where:</b> Settings → People, Cost saving, Alerts</span></p></div>
+      <div>
+        <p>The administrator adds each person with an email address, a password and a role: administrator, reviewer or second reviewer. The project's own Claude key is kept in a private file on the server (<code>real/.env</code>), never in the tool's pages and never on GitHub; if it is empty, the computer's general key is used.</p>
+        <ul class="feats">
+          <li><span><span class="pill choice">CHOICE</span></span><span><b>Spending cap</b> (default: none). A total, in dollars, the tool will never spend past. Before every AI call it checks; a call that could go over is refused, and the run stops with a clear message.</span><span class="cost">Protects the budget. Real platform: $37.50.</span></li>
+          <li><span><span class="pill off">OFF</span></span><span><b>Alerts by Slack or email.</b> Off until a Slack link or an email address is filled in. Then a failed run, or a run stopped by the cap, is posted at once. The mail password is read from the server, never typed into the page.</span><span class="cost">None.</span></li>
+          <li><span><span class="pill off">OFF</span></span><span><b>Also alert when a run finishes.</b> Sends a note for every finished run, not only for problems.</span><span class="cost">None.</span></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section id="z-read">
+    <h2>Read: the computer reads each document</h2>
+    <p class="zlede">For every hospital the tool needs three documents. This zone turns them into clean pages and tables, mostly without AI.</p>
+    <article class="step" id="s2">
+      <div><h3>2. Upload the documents</h3><p class="meta"><span><b>Who:</b> administrator</span><span><b>Where:</b> Upload and runs</span></p></div>
+      <div>
+        <p>Each hospital has a needs report (the Community Health Needs Assessment: what the community needs), an action plan (the Implementation Strategy: what the hospital will do about it) and its tax form (Form 990 with Schedule H: what it spent). Upload files, a whole folder, or give a web address. The tool reads the hospital and document type from the file name.</p>
+        <ul class="feats">
+          <li><span><span class="pill on">ON</span></span><span><b>Start the run by itself.</b> As soon as all of a hospital's documents are in, its run starts. Off: the run waits until someone presses Run.</span><span class="cost">None.</span></li>
+        </ul>
+      </div>
+    </article>
+    <article class="step" id="s3">
+      <div><h3>3. Read every page</h3><p class="meta"><span><b>Who:</b> the computer</span><span><b>Where:</b> Hospital profile → Document contents</span></p></div>
+      <div>
+        <p>The text and tables of every page are pulled out. A scanned page, or a chart page with little text, is read from its picture. Contents pages, appendices of data tables and blank pages are set aside, so the AI only reads pages that can hold a finding.</p>
+        <ul class="feats">
+          <li><span><span class="pill choice">CHOICE</span></span><span><b>Read a page from its picture</b> (default: when needed). When needed: scans and chart pages with little text. Also every chart page: reads charts the text misses. Never: text only.</span><span class="cost">"Also every chart page" costs more.</span></li>
+          <li><span><span class="pill off">OFF</span></span><span><b>A cheap first reading of every page.</b> The cheapest AI (Haiku) looks at each page first, and pages with nothing to classify are skipped by the main AI. Risk: a useful page can be skipped.</span><span class="cost">Saves a little.</span></li>
+        </ul>
+      </div>
+    </article>
+    <article class="step" id="s4">
+      <div><h3>4. Read the tax form tables</h3><p class="meta"><span><b>Who:</b> the computer, no AI</span><span><b>Where:</b> Hospital profile → Reported spending</span></p></div>
+      <div>
+        <p>Three tables of Schedule H are read by a script, never guessed by AI: Part I, line 7 (community benefit spending: free care, Medicaid shortfall, community health programmes, research and so on), Part II (community building: housing, economic development, coalitions) and Part III (bad debt and the Medicare shortfall). Rows left blank on the form stay blank.</p>
+        <ul class="feats">
+          <li><span><span class="pill always">ALWAYS</span></span><span><b>Totals checked against the form.</b> The rows read are added up and compared with the totals printed on the form, and the Medicare shortfall with its own lines. A table that does not add up is flagged, not used quietly.</span><span class="cost">None.</span></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section id="z-classify">
+    <h2>Classify: the AI tags what each passage says</h2>
+    <p class="zlede">Here the AI reads the pages against the codebook. First, though, it makes sure people's newest corrections will help, not hurt.</p>
+    <article class="step" id="s5">
+      <div><h3>5. Test waiting feedback first</h3><p class="meta"><span><b>Who:</b> the AI (the feedback checker)</span><span><b>Where:</b> Human feedback loop → Checks on the method</span></p></div>
+      <div>
+        <p>People's corrections teach the AI, but a bad correction could teach it the wrong thing. So new corrections wait. Before the next run, the checker takes up to 12 passages people already decided and that were never used for teaching (the "held-out" passages), and has the AI tag them twice: once with only the corrections already trusted, once with the new ones added. It then compares both with what people decided.</p>
+        <p>If the new corrections score at least as well (allowing one passage in twenty lower), they are merged and the run uses them. If they score worse, they are held back, and an administrator can look at them, remove one in the change log, or use them anyway. With fewer than 4 held-out passages the test cannot judge, so the corrections are merged with a note saying so. It runs by itself only when corrections are waiting; an administrator can also run it from its page.</p>
+        <ul class="feats">
+          <li><span><span class="pill on">ON</span></span><span><b>Test new feedback before the AI uses it.</b> Off: every correction is used at once, untested.</span><span class="cost">A few cents a test.</span></li>
+        </ul>
+      </div>
+    </article>
+    <article class="step" id="s6">
+      <div><h3>6. The AI tags each passage</h3><p class="meta"><span><b>Who:</b> the AI</span><span><b>Where:</b> Classification</span></p></div>
+      <div>
+        <p>For every useful passage the AI gives: the topic from the codebook (the domain, such as food, housing or transport), how the hospital is involved (the mechanism: it runs the programme, partners, funds it, or only names the need), the exact sentence as evidence with its page, and a score for how sure it is. The AI is given the codebook, the coding policy and examples from people's past corrections.</p>
+        <ul class="feats">
+          <li><span><span class="pill choice">CHOICE</span></span><span><b>The model that classifies every page</b> (default: Claude Sonnet 5.5). Haiku is cheapest, Opus is strongest.</span><span class="cost">Haiku costs less, Opus more.</span></li>
+          <li><span><span class="pill off">OFF</span></span><span><b>Send runs as a batch.</b> All the tagging of a run is sent in one batch, answered within a day instead of minutes.</span><span class="cost">Saves about half of tagging.</span></li>
+          <li><span><span class="pill choice">CHOICE</span></span><span><b>A need the community voices and the hospital does not adopt</b> (default: left out). Leave it out of the codes, keep it in its own category, or count it as a priority.</span><span class="cost">None.</span></li>
+        </ul>
+      </div>
+    </article>
+    <article class="step" id="s7">
+      <div><h3>7. The AI suggests codebook changes</h3><p class="meta"><span><b>Who:</b> the AI suggests; an administrator decides</span><span><b>Where:</b> Codebook → AI suggestions, Versions</span></p></div>
+      <div>
+        <p>Passages that no code fits are grouped. The AI is then given the complete codebook, so it can see what already exists and avoid duplicates. For each group it suggests either a change to an existing code (shown as a change, with the wording to add) or a new code (shown as an addition). Nothing changes until an administrator accepts it; an accepted suggestion makes a new codebook version, and the original codebook stays visible in its own tab.</p>
+        <ul class="feats">
+          <li><span><span class="pill always">ALWAYS</span></span><span><b>Whole codebook given; change or new shown apart.</b> No fuzzy matching on names: the AI reads every definition.</span><span class="cost">A little, once a run.</span></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section id="z-check">
+    <h2>Check: every tag is tested before anyone relies on it</h2>
+    <p class="zlede">Two checks always run. Up to four more can be switched on or off. Then the tool decides whether a person must look.</p>
+    <article class="step" id="s8">
+      <div><h3>8. Automatic checks</h3><p class="meta"><span><b>Who:</b> the computer and the AI</span><span><b>Where:</b> Settings → Runs, Review</span></p></div>
+      <div>
+        <ul class="feats">
+          <li><span><span class="pill always">ALWAYS</span></span><span><b>The sentence must be on its page.</b> The quoted evidence is searched for on the page it came from. A quote that is not there is not trusted.</span><span class="cost">None.</span></li>
+          <li><span><span class="pill always">ALWAYS</span></span><span><b>A second AI reads it again.</b> A second, cheaper AI checks that the sentence really supports the topic and involvement given.</span><span class="cost">A little.</span></li>
+          <li><span><span class="pill on">ON</span></span><span><b>Read it again with the neighbouring page.</b> A doubtful passage is read again with the page before and after it, where the context often sits.</span><span class="cost">A little.</span></li>
+          <li><span><span class="pill off">OFF</span></span><span><b>A checker that argues against the code.</b> The strongest AI argues against risky tags; the first AI then keeps, changes or withdraws its answer. Withdrawn passages are kept, not thrown away.</span><span class="cost">The most: about three times a normal run with all checks on.</span></li>
+          <li><span><span class="pill off">OFF</span></span><span><b>Read it with the strongest model.</b> Opus reads again any passage that failed a check. Not offered when Opus already classifies.</span><span class="cost">More.</span></li>
+          <li><span><span class="pill on">ON</span></span><span><b>Check a gap before reporting it.</b> Before saying a need has no plan, the whole action plan is searched for it, so a gap is a real gap.</span><span class="cost">A little.</span></li>
+        </ul>
+      </div>
+    </article>
+    <article class="step" id="sd">
+      <div><h3>Passed and sure?</h3><p class="meta"><span><b>Who:</b> the computer</span><span><b>Where:</b> Classification</span></p></div>
+      <div>
+        <p><b>Yes:</b> it passed every check and its score is above the bar for its topic, so it is accepted with no person needed. Every topic starts with the same bar (0.6) and each topic's bar then moves with people's decisions, aiming for about 95 in 100 accepted passages being right. A small random share of accepted passages (5%, the audit share) still goes to a person, unlabelled.</p>
+        <p><b>No, or not sure:</b> it goes to a reviewer. Passages the AI scored too low or withdrew, but whose sentence is really on its page, are kept as "AI rejected", so the blind check can test them too.</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="z-review">
+    <h2>Review: people decide what the AI could not</h2>
+    <p class="zlede">One review page, where normal review and the blind check are mixed together, and a second look for chosen passages.</p>
+    <article class="step" id="s9">
+      <div><h3>9. A person checks it</h3><p class="meta"><span><b>Who:</b> reviewer (or administrator)</span><span><b>Where:</b> Review → Review, To discuss</span></p></div>
+      <div>
+        <p>Each passage is shown on its original page. The reviewer accepts, rejects or corrects it (a different topic or involvement), and can flag it for the team to discuss. After deciding, the reviewer can send a passage on to the second reviewer.</p>
+        <ul class="feats">
+          <li><span><span class="pill on">ON</span></span><span><b>The blind check.</b> A random share of passages the AI accepted, and the same share of those it rejected (at least one per hospital), are mixed into Review without the AI's answer. The reviewer is not told which kind each is, so the AI is tested fairly. A rejected passage the reviewer calls a finding joins the results. Off: the audit sample is shown with the AI's answer.</span><span class="cost">People's time only.</span></li>
+          <li><span><span class="pill on">ON</span></span><span><b>An audit share that follows the audits.</b> Topics whose checks keep coming back clean are checked less; topics with an error are checked more.</span><span class="cost">None.</span></li>
+          <li><span><span class="pill on">ON</span></span><span><b>One decision for identical passages.</b> A decision is copied to the same words in the same hospital and its sister hospitals, so nobody decides the same sentence twice.</span><span class="cost">None.</span></li>
+        </ul>
+      </div>
+    </article>
+    <article class="step" id="s10">
+      <div><h3>10. Second review</h3><p class="meta"><span><b>Who:</b> second reviewer</span><span><b>Where:</b> Second review; Review → Reviewer agreement</span></p></div>
+      <div>
+        <p>The second reviewer sees only the passages chosen for them, and decides each one without seeing the AI's answer or the first reviewer's. They know they are the second reviewer. Passages are chosen in two ways: a reviewer sends one after deciding it, or an administrator sends a random share of everything decided. The two reviewers' codes are then compared, with Cohen's kappa, on the Reviewer agreement tab.</p>
+        <ul class="feats">
+          <li><span><span class="pill choice">CHOICE</span></span><span><b>Random share for the second reviewer</b> (default: 10%; also 5%, 20% or 50%). A button, used when wanted, for one hospital or all.</span><span class="cost">People's time only.</span></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section id="z-learn">
+    <h2>Learn: corrections improve the next run</h2>
+    <p class="zlede">Every decision people make can change how the AI works next time, and every such change can be seen and undone.</p>
+    <article class="step" id="s11">
+      <div><h3>11. The tool learns</h3><p class="meta"><span><b>Who:</b> the computer</span><span><b>Where:</b> Human feedback loop → How the loop works, Change log, Checks on the method</span></p></div>
+      <div>
+        <p>Corrections become examples the AI is shown, and move the bar each topic needs. One decision in five is never used for teaching; it is kept aside so the AI can be tested fairly (step 5 and the checks on the method). The change log lists every change, where it acts and what it changed from and to. Any single change can be edited or deleted, and only that part changes; or everything can be restored to the original. New corrections wait for the test in step 5 before the next run uses them (the orange loop on the chart).</p>
+        <ul class="feats">
+          <li><span><span class="pill always">ALWAYS</span></span><span><b>One in five decisions held out for testing; every change logged and reversible.</b></span><span class="cost">None.</span></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section id="z-results">
+    <h2>Results and report: what the team reads</h2>
+    <p class="zlede">Everything accepted, by a person or by the checks, becomes the results, and the report is written from them.</p>
+    <article class="step" id="s12">
+      <div><h3>12. Results</h3><p class="meta"><span><b>Who:</b> everyone, as their role allows</span><span><b>Where:</b> Hospital profile, Across hospitals, Search, Document audit</span></p></div>
+      <div>
+        <p>For each hospital: which needs it names, whether its plan covers each, with whom and with what resources; what changed since the last assessment; what it spent (Schedule H); the community's own voice and text shared with sister hospitals; the document contents; and every code applied. Across hospitals: domains by hospital, other measures and the figures used in the report. Search finds any passage; Ask the data answers questions in words. Document audit keeps the history of every action, the costs and a comparison of models.</p>
+      </div>
+    </article>
+    <article class="step" id="s13">
+      <div><h3>13. Report</h3><p class="meta"><span><b>Who:</b> administrator; the AI writes the text</span><span><b>Where:</b> Report</span></p></div>
+      <div>
+        <p>For one hospital or for all of them, following the structure of the sample AHA report: key findings, a summary, a section for each need (named, then planned, then resourced), the spending tables from Schedule H Parts I to III, the codes and classifications applied, how reliable the findings are, the limits, and appendices, with figures and charts. The tool counts and lists everything itself; the AI only writes the text around those numbers and is told never to count. Download it as Word or PDF.</p>
+        <ul class="feats">
+          <li><span><span class="pill always">ALWAYS</span></span><span><b>Text by Claude Sonnet 5.5, numbers by the tool.</b></span><span class="cost">A few cents a report.</span></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section id="switches">
+    <h2>Every switch at a glance</h2>
+    <p class="zlede">The default is what a new installation starts with. The last column is the team's real platform today.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Setting</th><th>Step</th><th>Settings tab</th><th>Default</th><th>Real platform now</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td>Start the run by itself</td><td>2</td><td>Runs</td><td><span class="pill on">ON</span></td><td>On</td><td>None</td></tr>
+        <tr><td>The model that classifies every page</td><td>6</td><td>Runs</td><td><span class="pill choice">CHOICE</span> Sonnet 5.5</td><td>Sonnet 5.5</td><td>Haiku less, Opus more</td></tr>
+        <tr><td>Read a page from its picture</td><td>3</td><td>Runs</td><td><span class="pill choice">CHOICE</span> when needed</td><td>When needed</td><td>"Every chart page" more</td></tr>
+        <tr><td>A need the community voices and the hospital does not adopt</td><td>6</td><td>Runs</td><td><span class="pill choice">CHOICE</span> left out</td><td>Left out</td><td>None</td></tr>
+        <tr><td>Check a gap before reporting it</td><td>8</td><td>Runs</td><td><span class="pill on">ON</span></td><td>On</td><td>A little</td></tr>
+        <tr><td>Read it again with the neighbouring page</td><td>8</td><td>Review</td><td><span class="pill on">ON</span></td><td>On</td><td>A little</td></tr>
+        <tr><td>Read it with the strongest model</td><td>8</td><td>Review</td><td><span class="pill off">OFF</span></td><td>Off</td><td>More</td></tr>
+        <tr><td>A checker that argues against the code</td><td>8</td><td>Review</td><td><span class="pill off">OFF</span></td><td>Off</td><td>The most</td></tr>
+        <tr><td>One decision for identical passages</td><td>9</td><td>Review</td><td><span class="pill on">ON</span></td><td>On</td><td>None</td></tr>
+        <tr><td>An audit share that follows the audits</td><td>9</td><td>Review</td><td><span class="pill on">ON</span></td><td>On</td><td>None</td></tr>
+        <tr><td>The blind check</td><td>9</td><td>Review</td><td><span class="pill on">ON</span></td><td>On</td><td>People's time</td></tr>
+        <tr><td>Test new feedback before the AI uses it</td><td>5</td><td>Review</td><td><span class="pill on">ON</span></td><td>On</td><td>A few cents a test</td></tr>
+        <tr><td>Send runs as a batch</td><td>6</td><td>Cost saving</td><td><span class="pill off">OFF</span></td><td>Off</td><td>Saves about half of tagging</td></tr>
+        <tr><td>A cheap first reading of every page</td><td>3</td><td>Cost saving</td><td><span class="pill off">OFF</span></td><td>Off</td><td>Saves a little</td></tr>
+        <tr><td>Spending cap</td><td>1</td><td>Cost saving</td><td><span class="pill choice">CHOICE</span> none</td><td>$37.50</td><td>Protects the budget</td></tr>
+        <tr><td>Alerts by Slack or email</td><td>1</td><td>Alerts</td><td><span class="pill off">OFF</span></td><td>Not set up</td><td>None</td></tr>
+        <tr><td>Also alert when a run finishes</td><td>1</td><td>Alerts</td><td><span class="pill off">OFF</span></td><td>Off</td><td>None</td></tr>
+        <tr><td>Random share for the second reviewer</td><td>10</td><td>Review → Reviewer agreement (a button)</td><td><span class="pill choice">CHOICE</span> 10%</td><td>Used when wanted</td><td>People's time</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="words">
+    <h2>Words you will see in the tool</h2>
+    <dl>
+      <dt>Needs report (CHNA)</dt><dd>Community Health Needs Assessment: every three years each nonprofit hospital lists its community's biggest health needs.</dd>
+      <dt>Action plan (IS)</dt><dd>Implementation Strategy: what the hospital will do about each need, with whom, and with what money.</dd>
+      <dt>Tax form (Form 990, Schedule H)</dt><dd>A nonprofit hospital's yearly tax return. Schedule H is its community benefit section: Part I line 7 is the spending table, Part II community building, Part III bad debt and the Medicare shortfall.</dd>
+      <dt>Codebook, domain, mechanism</dt><dd>The agreed list of topics (domains), each with a definition, and the ways a hospital can be involved (mechanisms).</dd>
+      <dt>Score and bar</dt><dd>The AI's score for how sure it is, and the score a topic needs before a passage is accepted with no person.</dd>
+      <dt>Audit share</dt><dd>The small random share (5%) of accepted passages that a person still checks.</dd>
+      <dt>AI rejected</dt><dd>Passages the AI scored too low or withdrew, whose sentence is really on its page. Kept so the blind check can test them.</dd>
+      <dt>Blind check</dt><dd>Accepted and rejected passages shown to a reviewer without the AI's answer, to measure the AI fairly.</dd>
+      <dt>Held-out passages</dt><dd>One decided passage in five that is never used to teach the AI, so it can be used to test it.</dd>
+      <dt>Feedback checker</dt><dd>The step that tests new corrections on held-out passages before the AI is given them.</dd>
+      <dt>Change log</dt><dd>Everything people's corrections have changed, where each can be edited, deleted or undone.</dd>
+      <dt>Second review, Cohen's kappa</dt><dd>A second, blind decision on chosen passages; kappa measures how far two reviewers agree beyond chance (1 is full agreement, 0 is chance).</dd>
+    </dl>
+  </section>
+  <footer>Common Thread, as of 9 December 2026.</footer>
+</main>
+
+<script>
+{
+  const C = 360, BX = 190, BW = 340, BH = 72, OX = 610, OW = 450, BUS = 570, VW = 1100
+  const ZONES = [
+    ['z-setup', 'Set up', 'once, by the admin', [
+      [1, 'Set up the tool', 'people and roles, key, cap, alerts', 'admin', 1, 0, [['Spending cap: none', 'choice'], ['Alerts by Slack or email', 'off'], ['Also alert when a run finishes', 'off']]]]],
+    ['z-read', 'Read', 'documents become pages', [
+      [2, 'Upload the documents', 'needs report, action plan, tax form', 'admin', 1, 0, [['Start the run by itself', 'on']]],
+      [3, 'Read every page', 'text and tables; pictures of scans', 'computer', 0, 0, [['Read from pictures: when needed', 'choice'], ['Cheap first reading skips pages', 'off']]],
+      [4, 'Read the tax form tables', 'Schedule H Parts I to III, no AI', 'computer', 0, 0, [['Totals checked against the form', 'always']]]]],
+    ['z-classify', 'Classify', 'the AI tags passages', [
+      [5, 'Test waiting feedback first', 'only when corrections are waiting', 'ai', 0, 'on', [['Up to 12 held-out passages, tagged twice', 'always']]],
+      [6, 'The AI tags each passage', 'topic, involvement, sentence, score', 'ai', 0, 0, [['Model: Claude Sonnet 5.5', 'choice'], ['Send as a half-price batch', 'off'], ['Community-only needs: left out', 'choice']]],
+      [7, 'AI suggests codebook changes', 'for passages no code fits', 'ai', 0, 0, [['Whole codebook given; change or new', 'always']]]]],
+    ['z-check', 'Check', 'every tag is tested', [
+      [8, 'Automatic checks', 'is the sentence there? does it fit?', 'ai', 0, 0, [['The sentence must be on its page', 'always'], ['A second AI reads it again', 'always'], ['Re-read with the neighbouring page', 'on'], ['A checker argues against the tag', 'off'], ['The strongest AI reads it again', 'off'], ['Check a gap before reporting it', 'on']]]]],
+    ['z-review', 'Review', 'people decide', [
+      [9, 'A person checks it', 'accept, reject or correct, on the page', 'reviewer', 1, 0, [['Blind check: AI answer hidden', 'on'], ['Audit share follows the audits', 'on'], ['One decision for identical words', 'on']]],
+      [10, 'Second review', 'chosen passages, decided blind', 'second', 1, 0, [['Admin sends a random share: 10%', 'choice']]]]],
+    ['z-learn', 'Learn', 'the next run gets better', [
+      [11, 'The tool learns', 'change log: edit, delete, restore', 'computer', 0, 0, [['1 in 5 decisions kept aside for tests', 'always']]]]],
+    ['z-results', 'Results and report', 'what the team reads', [
+      [12, 'Results', 'each hospital, and all together', 'everyone', 0, 0, []],
+      [13, 'Report', 'one or all hospitals; Word or PDF', 'ai', 0, 0, [['Text by Sonnet 5.5, numbers by the tool', 'always']]]]],
+  ]
+  const WHO = { admin: 'ADMINISTRATOR', computer: 'THE COMPUTER, NO AI', ai: 'AI (CLAUDE)', reviewer: 'REVIEWER', second: 'SECOND REVIEWER', everyone: 'EVERYONE, BY ROLE' }
+  const PILL = { on: 'ON', off: 'OFF', choice: 'CHOICE', always: 'ALWAYS' }
+  const pos = {}
+  let y = 16, out = ''
+  const zones = [], boxes = [], opts = []
+  ZONES.forEach(([id, name, note, steps]) => {
+    const top = y
+    y += 52
+    steps.forEach((s) => {
+      const n = s[6].length, h = Math.max(104, n * 50 + 30)
+      pos[s[0]] = y + h / 2
+      boxes.push(s)
+      s[6].forEach((o, i) => opts.push([s[0], pos[s[0]] + (i - (n - 1) / 2) * 50, ...o]))
+      y += h
+      if (s[0] === 8) { pos.d = y + 64; y += 140 }
+    })
+    zones.push([id, name, note, top])
+    y += 10
+  })
+  const H = y + 8
+  const mk = (id, c) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:${c}"/></marker>`
+  out += `<defs>${mk('ar', 'var(--line)')}${mk('lp', 'var(--loop)')}</defs>`
+  zones.forEach(([id, name, note, top]) => {
+    out += `<path class="zone" d="M0 ${top}H${VW}"/><a href="#${id}"><text class="zt" x="${BX}" y="${top + 22}">${name}</text></a><text class="zs" x="${BX}" y="${top + 42}">${note}</text>`
+  })
+  // dotted links from each step to its settings
+  boxes.forEach((s) => {
+    const ys = opts.filter((o) => o[0] === s[0]).map((o) => o[1])
+    if (!ys.length) return
+    const cy = pos[s[0]], t = Math.min(cy, ...ys), b = Math.max(cy, ...ys)
+    out += `<path class="a d" d="M${BX + BW} ${cy}H${BUS}${t !== b ? `M${BUS} ${t}V${b}` : ''}${ys.map((v) => `M${BUS} ${v}H${OX}`).join('')}"/>`
+  })
+  const seq = [1, 2, 3, 4, 5, 6, 7, 8, 'd', 9, 10, 11, 12, 13]
+  const half = (k) => (k === 'd' ? 46 : BH / 2)
+  const labs = { 'd>9': 'no, or not sure', '9>10': 'if chosen for a second look' }
+  seq.slice(1).forEach((k, i) => {
+    const a = seq[i]
+    out += `<path class="a" d="M${C} ${pos[a] + half(a)}V${pos[k] - half(k) - 2}" marker-end="url(#ar)"/>`
+    if (labs[`${a}>${k}`]) out += `<text class="lab" x="${C + 12}" y="${(pos[a] + half(a) + pos[k] - half(k)) / 2 + 5}">${labs[`${a}>${k}`]}</text>`
+  })
+  // the rest skip the second review
+  out += `<path class="a" d="M${BX} ${pos[9] + 14}H172V${pos[11] - 14}H${BX - 2}" marker-end="url(#ar)"/><text class="lab" x="166" y="${(pos[9] + pos[11]) / 2 + 5}" text-anchor="end">the rest</text>`
+  // yes: accepted, straight to the results
+  const ay = pos.d
+  out += `<path class="a" d="M${C - 150} ${ay}H170" marker-end="url(#ar)"/><text class="lab" x="190" y="${ay - 9}" text-anchor="middle">yes</text>`
+  out += `<path class="a" d="M100 ${ay + 28}V${pos[12]}H${BX - 2}" marker-end="url(#ar)"/><text class="lab" x="108" y="${pos[12] - 10}">accepted</text>`
+  // the learning loop, bridged over the accepted line
+  const loop = `M${BX} ${pos[11] + 14}H14V${pos[5]}H${BX - 2}`
+  out += `<path class="a u" d="M${BX} ${pos[11] + 14}H14"/><path class="a l" d="${loop}" marker-end="url(#lp)"/>`
+  const ly = (pos[5] + ay - 40) / 2
+  out += `<text class="lab l" x="34" y="${ly}" text-anchor="middle" transform="rotate(-90 34 ${ly})">corrections wait here for the test</text>`
+  // decision and accepted
+  out += `<g class="b" data-k="d"><a href="#sd"><polygon points="${C},${ay - 46} ${C + 150},${ay} ${C},${ay + 46} ${C - 150},${ay}"/><text class="t" x="${C}" y="${ay + 6}" text-anchor="middle">Passed and sure?</text></a></g>`
+  out += `<g class="b"><a href="#sd"><rect class="r" x="30" y="${ay - 28}" width="140" height="56" rx="9"/><text class="t" x="100" y="${ay - 3}" text-anchor="middle">Accepted</text><text class="s" x="100" y="${ay + 16}" text-anchor="middle">no person needed</text></a></g>`
+  // main steps
+  out += boxes.map(([id, t, s, who, person, sw]) => {
+    const cy = pos[id]
+    return `<g class="b${person ? ' p' : ''}${sw ? ' sw' : ''}" data-k="${id}"><a href="#s${id}"><rect class="r" x="${BX}" y="${cy - BH / 2}" width="${BW}" height="${BH}" rx="10"/>`
+      + `<circle cx="${BX + 18}" cy="${cy - 18}" r="4.5" class="who-${who}" style="fill:currentColor"/><text class="w who-${who}" x="${BX + 28}" y="${cy - 14}" style="fill:currentColor">${WHO[who]}</text>`
+      + `<text class="t" x="${BX + 14}" y="${cy + 8}">${id}. ${t}</text><text class="s" x="${BX + 14}" y="${cy + 27}">${s}</text>`
+      + (sw ? `<rect class="pl st-${sw}" x="${BX + BW - 52}" y="${cy - 28}" width="42" height="19" rx="9.5" style="fill:var(--box);stroke-width:1.4"/><text class="st-${sw}" x="${BX + BW - 31}" y="${cy - 14.5}" text-anchor="middle" style="font-size:11.5px;font-weight:700;stroke:none">${PILL[sw]}</text>` : '')
+      + `</a></g>`
+  }).join('')
+  // settings beside each step
+  out += opts.map(([k, oy, label, def]) => {
+    const pw = def === 'choice' ? 64 : def === 'always' ? 68 : def === 'off' ? 42 : 38
+    return `<g class="o ${def}" data-k="${k}"><rect class="box" x="${OX}" y="${oy - 20}" width="${OW}" height="40" rx="7"/><text class="t" x="${OX + 14}" y="${oy + 5}">${label}</text>`
+      + `<rect class="pl st-${def}" x="${OX + OW - pw - 10}" y="${oy - 10}" width="${pw}" height="20" rx="10"/><text class="pl st-${def}" x="${OX + OW - pw / 2 - 10}" y="${oy + 4.5}" text-anchor="middle">${PILL[def]}</text></g>`
+  }).join('')
+  const svg = document.getElementById('flow')
+  svg.setAttribute('viewBox', `0 0 ${VW} ${H}`)
+  svg.innerHTML = out
+  // point at a step: light up the step and its settings
+  const light = (k, on) => svg.querySelectorAll(`[data-k="${k}"]`).forEach((g) => g.classList.toggle('hi', on))
+  svg.querySelectorAll('.b[data-k], .o[data-k]').forEach((g) => {
+    g.addEventListener('mouseenter', () => light(g.dataset.k, true))
+    g.addEventListener('mouseleave', () => light(g.dataset.k, false))
+  })
+}
+</script>
+</body>
+</html>

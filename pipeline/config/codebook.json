@@ -1,0 +1,988 @@
+{
+  "version": 1,
+  "note": "The team's revised codebook: 24 need codes, each with a definition for every mechanism and its search terms, and six activity types. Four further codes proposed by the pilot analysis are kept at the end and marked as proposals. Cues are plain keywords: the mock provider codes with them, and the real pipeline uses them to find which pages a codebook change affects.",
+  "source": "Revised codebook, with the include and exclude notes of the coding exercise",
+  "domains": [
+    {
+      "id": "food",
+      "name": "Food assistance",
+      "definition": "Addressing food insecurity or \"food as health\", including food banks, pantries and soup kitchens.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming with the purpose of addressing food insecurity or \"food as health\".",
+        "partnership": "The hospital or health system has a formal partnership with a local food banks, food pantry, schools or soup kitchen with the purpose of addressing food insecurity or \"food as health\".",
+        "grant": "The hospital or health system provides grants or funding to food banks, food pantry, schools or soup kitchen with the purpose of addressing food insecurity or \"food as health\".",
+        "priority": "The hospital or health system emphasizes as a priority the need to address food insecurity or \"food as health\"."
+      },
+      "include": "Food banks, pantries, meal programs, produce prescriptions, food insecurity screening, healthy-food access programs; food insecurity named as a need or goal.",
+      "exclude": "General nutrition or diet education aimed at weight (use Weight Management and Obesity). A food bank that merely appears in a community resource directory with no stated tie to the hospital.",
+      "search_terms": [
+        "food",
+        "food bank",
+        "hunger",
+        "nutrition",
+        "pantry",
+        "soup kitchen",
+        "food insecurity",
+        "food as health",
+        "cafeteria",
+        "food access"
+      ],
+      "cues": [
+        "food insecurity",
+        "food security",
+        "food bank",
+        "food pantry",
+        "pantry",
+        "healthy food",
+        "meals"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "housing",
+      "name": "Housing assistance",
+      "definition": "Addressing housing insecurity or local homelessness.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming with the purpose of addressing housing insecurity or local homelessness issues.",
+        "partnership": "The hospital or health system has a formal partnership with local or state housing authority, non-profit housing organizations, emergency shelters, re-housing organizations, homeless organizations, or housing advocacy organizations.",
+        "grant": "The hospital or health system provides grants or funding to local or state housing authority, non-profit housing organizations, emergency shelters, re-housing organizations, homeless organizations, or housing advocacy organizations.",
+        "priority": "The hospital or health system emphasizes as a priority stating addressing housing insecurity or local homelessness issues."
+      },
+      "include": "Housing programs, homelessness services, housing task forces or initiatives, affordable housing as a stated need or goal, recuperative/respite housing.",
+      "exclude": "Housing for the hospital's own staff recruitment only, unless framed as a community housing need. Long-term care beds (that is health care capacity, not housing).",
+      "search_terms": [
+        "housing",
+        "housing insecurity",
+        "unhoused",
+        "homeless",
+        "shelter",
+        "housing authority"
+      ],
+      "cues": [
+        "housing",
+        "homeless",
+        "shelter"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "workforce",
+      "name": "Education and Workforce",
+      "definition": "Health-related training, scholarships, or recruiting people into the health care workforce.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to providing health-related training promoting the health care workforce or recruiting individuals into the healthcare workforce.",
+        "partnership": "The hospital or health system has a formal partnership with a local public school or community college for the purpose of providing educational opportunities, providing scholarships, providing health-related training promoting the health care workforce, or recruiting students into the healthcare workforce.",
+        "grant": "The hospital or health system provides grants or funding to a local public school or community college for the purpose of providing educational opportunities, providing scholarships, providing health-related training promoting the health care workforce, or recruiting students into the healthcare workforce.",
+        "priority": "The hospital or health system emphasizes as a priority a providing health-related training promoting the health care workforce or recruiting individuals into the healthcare workforce."
+      },
+      "include": "Provider/physician recruitment, nursing or CNA pipeline programs, scholarships, health-career training, community trainings delivered to non-staff (e.g., suicide-intervention skills training).",
+      "exclude": "Internal staff wellness or burnout programs with no training/recruitment element (flag as uncoded activity instead). General patient health education.",
+      "search_terms": [
+        "public school",
+        "community college",
+        "four-year college",
+        "workforce",
+        "pipeline",
+        "scholarship"
+      ],
+      "cues": [
+        "scholarship",
+        "workforce",
+        "training program",
+        "recruit",
+        "nursing student",
+        "residency"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "public_safety",
+      "name": "Public Safety",
+      "definition": "Emergency response needs: local fire, police, sheriff and ambulance services.",
+      "by_mechanism": {
+        "partnership": "The hospital or health system has a formal partnership with a local fire department, police department, external ambulatory center, sheriff's department for the purposes of facilities improvement, equipment purchasing, or personnel.",
+        "grant": "The hospital or health system provides grants or funding to a local fire department, police department, external ambulatory center, sheriff's department for the purposes of facilities improvement, equipment purchasing, or personnel.",
+        "priority": "The hospital or health system emphasizes as a priority emergency response needs."
+      },
+      "include": "A formal partnership with, or funding to, a local fire department, police department, external ambulatory center or sheriff's department for facilities improvement, equipment purchasing or personnel; emergency response needs named as a priority.",
+      "exclude": "Violence prevention or services for victims of violence (use Crime/Violence).",
+      "search_terms": [
+        "fire department",
+        "police",
+        "sheriff",
+        "ambulance"
+      ],
+      "cues": [
+        "fire department",
+        "police department",
+        "sheriff",
+        "ambulance",
+        "first responder",
+        "emergency medical services"
+      ],
+      "source": "Revised codebook: new code",
+      "mechanisms": [
+        "partnership",
+        "grant",
+        "priority"
+      ]
+    },
+    {
+      "id": "religious",
+      "name": "Religious and Spiritual Partnerships",
+      "definition": "Working with religious or spiritual organizations, or using religious or spiritual methods, to promote health.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to utilizing religious or spiritual organizations and methods to promote health.",
+        "partnership": "The hospital or health system has a formal partnership with a religious or spiritual organization to promote health.",
+        "grant": "The hospital or health system provides grants or funding to a religious or spiritual organization to promote health.",
+        "priority": "The hospital or health system emphasizes as a priority working with religious or spiritual organizations to promote health."
+      },
+      "include": "Health programmes run with or through churches, synagogues, mosques, temples or other faith organizations; funding to a religious or spiritual organization to promote health.",
+      "exclude": "",
+      "search_terms": [
+        "church",
+        "faith",
+        "synagogue",
+        "mosque",
+        "temple"
+      ],
+      "cues": [
+        "church",
+        "faith-based",
+        "faith community",
+        "synagogue",
+        "mosque",
+        "temple",
+        "congregation"
+      ],
+      "source": "Revised codebook: new code"
+    },
+    {
+      "id": "transportation",
+      "name": "Transportation or Travel",
+      "definition": "The transportation and travel needs of patients and community members.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming to deal with the transportation and travel needs of patients and community members.",
+        "partnership": "The hospital or health system has a formal partnership with a transit authority or transportation organization to deal with the transportation and travel needs of patients and community members.",
+        "grant": "The hospital or health system provides grants or funding to a transit authority or transportation organization to deal with the transportation and travel needs of patients and community members.",
+        "priority": "The hospital or health system emphasizes as a priority the transportation and travel needs of patients and community members."
+      },
+      "include": "Rides to care, transit vouchers, ride-share or taxi programmes, work with a transit authority or transportation organization; transportation named as a need.",
+      "exclude": "",
+      "search_terms": [
+        "transit",
+        "transportation",
+        "Uber",
+        "Lyft",
+        "taxi",
+        "cabs"
+      ],
+      "cues": [
+        "transportation",
+        "transit",
+        "ride-share",
+        "rides to",
+        "taxi",
+        "bus route"
+      ],
+      "source": "Revised codebook: new code"
+    },
+    {
+      "id": "vaccine",
+      "name": "Vaccine Access",
+      "definition": "Vaccine drives or promoting vaccine uptake.",
+      "by_mechanism": {
+        "internal": "The hospital or health system engages in vaccine drives or promote vaccine uptake inside the hospital setting.",
+        "partnership": "The hospital or health system engages in vaccine drives or promote vaccine uptake outside of the hospital setting with community partners.",
+        "grant": "The hospital or health system provides grants or funding for the purpose of vaccine drives or vaccine promotion outside of the hospital setting.",
+        "priority": "The hospital or health system emphasizes as a priority vaccine uptake."
+      },
+      "include": "Vaccination clinics, immunization campaigns, vaccine outreach.",
+      "exclude": "Anything not explicitly about vaccines or immunizations.",
+      "search_terms": [
+        "vaccine drive",
+        "vaccine education"
+      ],
+      "cues": [
+        "vaccine",
+        "vaccination",
+        "immunization",
+        "flu shot"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "behavioral",
+      "name": "Mental Health, Substance Use Disorder, Addiction Services",
+      "definition": "Improving mental health and addiction-related ailments.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming to improve mental health and addiction-related ailments.",
+        "partnership": "The hospital or health system has a formal partnership with community organizations to improve mental health and addiction-related ailments.",
+        "grant": "The hospital or health system provides grants or funding to community organizations to improve mental health and addiction-related ailments.",
+        "priority": "The hospital or health system emphasizes as a priority the need to improve mental health and addiction-related ailments."
+      },
+      "include": "Behavioral health services, crisis response, suicide prevention, SUD treatment and recovery support, peer support, naloxone distribution, counseling; mental health or substance use named as a priority.",
+      "exclude": "General wellness activities with no mental health or substance use framing.",
+      "search_terms": [
+        "stress",
+        "depression",
+        "anxiety",
+        "PTSD",
+        "opioid",
+        "alcohol",
+        "drugs",
+        "overdose",
+        "rehabilitation",
+        "withdrawal",
+        "dependence",
+        "use disorder",
+        "painkiller",
+        "addiction"
+      ],
+      "cues": [
+        "mental health",
+        "behavioral health",
+        "substance use",
+        "opioid",
+        "addiction",
+        "counseling",
+        "suicide"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "violence",
+      "name": "Crime/Violence",
+      "definition": "Improving or addressing violent crime and violence in the community.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming with a focus on improving or addressing violent crime and violence in the community.",
+        "partnership": "The hospital or health system has a formal partnership with community organizations with a focus on improving or addressing violent crime and violence in the community.",
+        "grant": "The hospital or health system provides grants or funding to community organizations with a focus on improving or addressing violent crime and violence in the community.",
+        "priority": "The hospital or health system emphasizes as a priority improving or addressing violent crime and violence in the community."
+      },
+      "include": "Violence prevention, domestic or interpersonal violence services, victim advocacy, community violence intervention.",
+      "exclude": "Collaboration with law enforcement for mental health crisis response (that is Mental Health). Safety/security of hospital staff. Equipment or staffing for police, fire or ambulance services (use Public Safety).",
+      "search_terms": [
+        "violence",
+        "violent",
+        "crime",
+        "homicide",
+        "rape",
+        "murder",
+        "crime rate",
+        "police",
+        "policing",
+        "abuse",
+        "domestic abuse",
+        "domestic violence",
+        "guns",
+        "firearms"
+      ],
+      "cues": [
+        "violence",
+        "crime",
+        "domestic abuse"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "tobacco",
+      "name": "Smoking/Vaping",
+      "definition": "Smoking cessation or tobacco control.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming with the purpose of smoking cessation or tobacco control.",
+        "partnership": "The hospital or health system has community organizations with the purpose of smoking cessation or tobacco control.",
+        "grant": "The hospital or health system provides grants or funding to community organizations with the purpose of smoking cessation or tobacco control.",
+        "priority": "The hospital or health system emphasizes as a priority smoking cessation or tobacco control."
+      },
+      "include": "Tobacco/vaping cessation programs, tobacco control policy, smoking named as a priority.",
+      "exclude": "Survey statistics about smoking with no hospital emphasis or action.",
+      "search_terms": [
+        "smoking",
+        "cessation",
+        "tobacco",
+        "vape",
+        "vaping",
+        "nicotine",
+        "lung",
+        "cigar",
+        "cigarette",
+        "pipe",
+        "second-hand smoke"
+      ],
+      "cues": [
+        "smoking",
+        "tobacco",
+        "vaping",
+        "cessation"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "weight",
+      "name": "Weight Management and Obesity",
+      "definition": "Improving diet and exercise, or promoting weight loss.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming with the purpose of improving diet, exercise, and/or promoting weight loss.",
+        "partnership": "The hospital or health system has a formal partnership with community organizations with the purpose of improving diet, exercise, and/or promoting weight loss.",
+        "grant": "The hospital or health system provides grants or funding to community organizations with the purpose of improving diet, exercise, and/or promoting weight loss.",
+        "priority": "The hospital or health system emphasizes as a priority improving diet, exercise, and/or promoting weight loss."
+      },
+      "include": "Physical activity programs, nutrition/diet programs, obesity or healthy-weight goals; physical activity and nutrition named as a priority.",
+      "exclude": "Chronic disease management with no diet/exercise/weight element. Food insecurity (use Food assistance).",
+      "search_terms": [
+        "obese",
+        "obesity",
+        "weight",
+        "weight management",
+        "diet",
+        "exercise",
+        "GLP-1",
+        "weight loss",
+        "body mass index",
+        "BMI"
+      ],
+      "cues": [
+        "obesity",
+        "overweight",
+        "physical activity",
+        "nutrition class",
+        "exercise"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "cancer_screening",
+      "name": "Cancer Screening",
+      "definition": "Cancer detection.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to cancer detection.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of cancer detection.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of cancer detection.",
+        "priority": "The hospital or health system emphasizes as a priority cancer screening and detection."
+      },
+      "include": "Cancer screening and early detection for any cancer other than breast cancer alone, for example colorectal, lung, cervical, prostate or skin cancer screening.",
+      "exclude": "Screening for breast cancer only (use Breast Cancer Screening). Cancer treatment with no screening or detection.",
+      "search_terms": [
+        "cancer",
+        "screening",
+        "detection"
+      ],
+      "cues": [
+        "cancer screening",
+        "colorectal",
+        "colonoscopy",
+        "lung cancer screening",
+        "cancer detection"
+      ],
+      "source": "Revised codebook: new code"
+    },
+    {
+      "id": "breast_cancer",
+      "name": "Breast Cancer Screening",
+      "definition": "Breast cancer detection.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to breast cancer detection.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of breast cancer detection.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of breast cancer detection.",
+        "priority": "The hospital or health system emphasizes as a priority breast cancer detection."
+      },
+      "include": "Mammography, breast cancer screening events, breast exams for detection.",
+      "exclude": "",
+      "search_terms": [
+        "cancer",
+        "screening",
+        "detection",
+        "mammogram"
+      ],
+      "cues": [
+        "mammogra",
+        "breast cancer"
+      ],
+      "source": "Revised codebook: new code"
+    },
+    {
+      "id": "diabetes_screening",
+      "name": "Diabetes Screening",
+      "definition": "Diabetes screening and monitoring.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to diabetes screening and monitoring.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of diabetes screening and monitoring.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of diabetes screening and monitoring.",
+        "priority": "The hospital or health system emphasizes as a priority diabetes screening and monitoring."
+      },
+      "include": "Blood glucose or A1C testing, diabetes risk screening, monitoring of blood glucose.",
+      "exclude": "Diabetes education or treatment with no screening or monitoring.",
+      "search_terms": [
+        "blood glucose",
+        "monitoring screening",
+        "detection",
+        "monitoring",
+        "screening"
+      ],
+      "cues": [
+        "blood glucose",
+        "glucose screening",
+        "a1c",
+        "diabetes screening"
+      ],
+      "source": "Revised codebook: new code"
+    },
+    {
+      "id": "bp_screening",
+      "name": "Blood Pressure Screening",
+      "definition": "Blood pressure screening and monitoring.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to blood pressure screening and monitoring.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of blood pressure screening and monitoring.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of blood pressure screening and monitoring.",
+        "priority": "The hospital or health system emphasizes as a priority blood pressure screening and monitoring."
+      },
+      "include": "Blood pressure checks, hypertension screening and monitoring.",
+      "exclude": "",
+      "search_terms": [
+        "blood pressure",
+        "monitoring",
+        "screening",
+        "detection",
+        "hypertension"
+      ],
+      "cues": [
+        "blood pressure",
+        "hypertension screening"
+      ],
+      "source": "Revised codebook: new code"
+    },
+    {
+      "id": "cholesterol_screening",
+      "name": "Cholesterol Screening",
+      "definition": "Cholesterol screening and monitoring.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to cholesterol screening and monitoring.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of cholesterol screening and monitoring.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of cholesterol screening and monitoring.",
+        "priority": "The hospital or health system emphasizes as a priority cholesterol screening and monitoring."
+      },
+      "include": "Cholesterol or lipid screening and monitoring.",
+      "exclude": "",
+      "search_terms": [
+        "cholesterol",
+        "monitoring",
+        "screening",
+        "detection",
+        "lipid",
+        "ldl",
+        "hdl"
+      ],
+      "cues": [
+        "cholesterol",
+        "lipid"
+      ],
+      "source": "Revised codebook: new code"
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile/Remote Clinics",
+      "definition": "Mobile health clinic access for underserved and rural communities.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to providing mobile health clinic access for underserved and rural communities.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of providing mobile health clinic access for underserved and rural communities.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of providing mobile health clinic access for underserved and rural communities.",
+        "priority": "The hospital or health system emphasizes as a priority providing mobile health clinic access for underserved and rural communities."
+      },
+      "include": "Mobile clinics/vans, outreach clinics that travel to communities, explicitly remote clinic sites.",
+      "exclude": "Telehealth or virtual services delivered online (use Telehealth). Visiting specialists at the hospital's own site.",
+      "search_terms": [
+        "mobile health unit",
+        "mobile medical unit",
+        "mobile clinic",
+        "care delivery platform"
+      ],
+      "cues": [
+        "mobile clinic",
+        "mobile health",
+        "mobile unit"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "rural",
+      "name": "Rural Health/Rural Clinics",
+      "definition": "The health needs of rural communities and people, or rural health clinics.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to the health needs of rural communities and people and/or rural health clinics.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of addressing the health needs of rural communities and people and/or rural health clinics.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of addressing the health needs of rural communities and people and/or rural health clinics.",
+        "priority": "The hospital or health system emphasizes as a priority addressing the health needs of rural communities and people and/or rural health clinics."
+      },
+      "include": "Only when the page explicitly names rurality, frontier status, or a rural clinic.",
+      "exclude": "A small or remote town alone, without the words rural/frontier or a rural clinic.",
+      "search_terms": [
+        "rural",
+        "remote",
+        "isolated",
+        "low population"
+      ],
+      "cues": [
+        "rural north",
+        "rural communities",
+        "rural residents",
+        "frontier"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "immigrant",
+      "name": "Immigrant Health Access",
+      "definition": "The health needs of immigrant communities and people.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to the health needs of immigrant communities and people.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of addressing the health needs of immigrant communities and people.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of addressing the health needs of immigrant communities and people.",
+        "priority": "The hospital or health system emphasizes as a priority addressing the health needs of immigrant communities and people."
+      },
+      "include": "Only when immigrants, refugees, or migrants are explicitly named.",
+      "exclude": "Language access or translated notices alone (record inferred=true if you code it, or flag as uncoded activity). A racial or ethnic group named without reference to immigration (use Racial/Ethnic Minority Health Access).",
+      "search_terms": [
+        "immigrant",
+        "refugee",
+        "migrant",
+        "undocumented",
+        "asylum",
+        "visa",
+        "non-citizen"
+      ],
+      "cues": [
+        "immigrant",
+        "refugee",
+        "migrant",
+        "undocumented",
+        "asylum"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "minority",
+      "name": "Racial/Ethnic Minority Health Access",
+      "definition": "The health needs of racial and ethnic minority communities and people.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to the health needs of racial and ethnic minority communities and people.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of addressing the health needs of racial and ethnic minority communities and people.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of addressing the health needs of racial and ethnic minority communities and people.",
+        "priority": "The hospital or health system emphasizes as a priority addressing the health needs of racial and ethnic minority communities and people."
+      },
+      "include": "Only when a racial or ethnic group, or racial and ethnic minorities, are explicitly named as the people a programme or a priority is for.",
+      "exclude": "Statistics broken down by race or ethnicity with no hospital emphasis or action.",
+      "search_terms": [
+        "Latino",
+        "Latina",
+        "Latinx",
+        "African American",
+        "Black",
+        "Asian",
+        "Asian American",
+        "Indigenous",
+        "AAPI",
+        "Pacific Islander",
+        "Native American",
+        "Biracial",
+        "Multiracial",
+        "Multiethnic"
+      ],
+      "cues": [
+        "racial and ethnic",
+        "racial/ethnic",
+        "communities of color",
+        "hispanic",
+        "latino",
+        "latinx",
+        "african american",
+        "native american",
+        "tribal"
+      ],
+      "source": "Revised codebook: new code"
+    },
+    {
+      "id": "women",
+      "name": "Women's Health",
+      "definition": "The health needs of women.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to the health needs of women.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of addressing the health needs of women.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of addressing the health needs of women.",
+        "priority": "The hospital or health system emphasizes as a priority addressing the health needs of women."
+      },
+      "include": "Women's health services, prenatal, pregnancy, childbirth, lactation, maternal health, reproductive health for women.",
+      "exclude": "General family or child services with no women/maternal focus. Mammography alone (use Breast Cancer Screening).",
+      "search_terms": [
+        "women",
+        "maternal",
+        "OB/GYN",
+        "reproductive health",
+        "mammogram",
+        "HPV",
+        "cervical",
+        "ovarian",
+        "menopause",
+        "menstrual",
+        "labor and delivery",
+        "birth control",
+        "contraceptive"
+      ],
+      "cues": [
+        "women's health",
+        "maternal",
+        "prenatal",
+        "ob/gyn",
+        "reproductive health"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "financial",
+      "name": "Financial/Insurance Assistance",
+      "definition": "Financial and insurance needs of patients and community members: discounts, billing navigation, charity care and financial assistance.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to the financial and insurance needs of patients and members of the community, including discounts in prices, billing navigation, charity care, and financial assistance.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of addressing financial and insurance needs of patients and members of the community, including discounts in prices, billing navigation, charity care, and financial assistance.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of addressing financial and insurance needs of patients and members of the community, including discounts in prices, billing navigation, charity care, and financial assistance.",
+        "priority": "The hospital or health system emphasizes as a priority addressing the financial and insurance needs of patients and members of the community, including discounts in prices, billing navigation, charity care, and financial assistance."
+      },
+      "include": "Charity care, financial assistance programs, discounted or free care, billing help, insurance navigation; cost of care named as a need.",
+      "exclude": "The hospital's own capital spending or resource commitments. Help with the cost of prescription drugs (use Prescription Assistance).",
+      "search_terms": [
+        "billing",
+        "financial literacy",
+        "uninsured",
+        "underinsured",
+        "lower-income",
+        "bill navigation",
+        "rebate",
+        "charity care",
+        "discount",
+        "income adjustment",
+        "poverty",
+        "affordability"
+      ],
+      "cues": [
+        "financial assistance",
+        "charity care",
+        "uninsured",
+        "billing"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "prescription",
+      "name": "Prescription Assistance",
+      "definition": "The financial needs of patients and community members in getting prescription drugs.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to the financial needs of patients and members of the community associated with prescription drug access.",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of addressing financial and insurance needs of patients and members of the community with prescription drug access.",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of addressing financial and insurance needs of patients and members of the community with prescription drug access.",
+        "priority": "The hospital or health system emphasizes as a priority addressing the financial and insurance needs of patients and members of the community with prescription drug access."
+      },
+      "include": "Prescription assistance programmes, low-cost or free medications, medication grants, prescription drug discounts.",
+      "exclude": "Help with hospital bills in general (use Financial/Insurance Assistance).",
+      "search_terms": [
+        "prescription assistance",
+        "low-cost medications",
+        "underinsured",
+        "uninsured",
+        "medication grants",
+        "prescription drug discount"
+      ],
+      "cues": [
+        "prescription assistance",
+        "medication assistance",
+        "low-cost medication",
+        "prescription drug",
+        "free medication"
+      ],
+      "source": "Revised codebook: new code"
+    },
+    {
+      "id": "safetynet",
+      "name": "Safety Net Assistance",
+      "definition": "Helping patients and community members access safety net programs such as Medicaid, Medicare and SNAP.",
+      "by_mechanism": {
+        "internal": "The hospital or health system has programming related to assisting patients and members of the community access safety net programs (e.g. Medicaid, Medicare, SNAP).",
+        "partnership": "The hospital or health system has a formal partnership with a community organization for the purposes of assisting patients and members of the community access safety net programs (e.g. Medicaid, Medicare, SNAP).",
+        "grant": "The hospital or health system provides grants or funding to a community organization for the purposes of assisting patients and members of the community access safety net programs (e.g. Medicaid, Medicare, SNAP).",
+        "priority": "The hospital or health system emphasizes as a priority of assisting patients and members of the community access safety net programs (e.g. Medicaid, Medicare, SNAP)."
+      },
+      "include": "Enrollment or application help for Medicaid, Medicare, SNAP, WIC or other government benefit programs.",
+      "exclude": "Charity care or hospital discounts alone (use Financial/Insurance Assistance). If the page says only 'government sponsored programs' without naming one, code it but set inferred=true.",
+      "search_terms": [
+        "Medicaid",
+        "Affordable Care Act",
+        "Medicare",
+        "Supplemental Nutrition Assistance Program",
+        "Social Security",
+        "Part D",
+        "SNAP",
+        "food stamps"
+      ],
+      "cues": [
+        "medicaid enrollment",
+        "snap",
+        "enrollment assistance",
+        "benefits navigation"
+      ],
+      "source": "Revised codebook; counts and does-not-count notes from the coding exercise"
+    },
+    {
+      "id": "childcare",
+      "name": "Childcare Access",
+      "definition": "Access to childcare and early-childhood care, named as a community need or supported by the hospital.",
+      "include": "Childcare availability or cost named as a need; childcare task forces or coalitions the hospital sits on; hospital support for childcare or early-childhood (ages 0-3) programs.",
+      "exclude": "Childcare offered only to the hospital's own staff. Pediatric medical care (that is health care, not childcare).",
+      "cues": [
+        "childcare",
+        "child care",
+        "early childhood",
+        "daycare"
+      ],
+      "source": "Proposed by the pilot analysis; not in the revised codebook"
+    },
+    {
+      "id": "access_capacity",
+      "name": "Healthcare Access and Capacity",
+      "definition": "General primary or specialty care capacity and facility investment, not tied to one disease or to rurality.",
+      "include": "Facility expansion or redesign, new beds, diagnostic equipment, adding services or specialties, general provider recruitment to increase access; access to primary or specialty care named as a need.",
+      "exclude": "A clinic or program described as rural (use Rural Health/Rural Clinics). A physical mobile unit (use Mobile/Remote Clinics). Virtual care (use Telehealth). Training or scholarships (use Education and Workforce).",
+      "cues": [
+        "emergency department",
+        "new beds",
+        "bed expansion",
+        "specialty care",
+        "primary care access",
+        "diagnostic equipment",
+        "expand services"
+      ],
+      "source": "Proposed by the pilot analysis; not in the revised codebook"
+    },
+    {
+      "id": "elder",
+      "name": "Elder and Home-Based Care",
+      "definition": "Care that lets older adults stay at home or in the community: home health, home services, assisted living, aging in place.",
+      "include": "Home nursing, home therapies, home services, assisted living, aging-in-place supports, named as a need or provided or supported by the hospital.",
+      "exclude": "The hospital's own long-term-care beds described only as capacity (use Healthcare Access and Capacity). General senior wellness events with no home or community care element.",
+      "cues": [
+        "home health",
+        "home nursing",
+        "assisted living",
+        "aging in place",
+        "home services",
+        "elder"
+      ],
+      "source": "Proposed by the pilot analysis; not in the revised codebook"
+    },
+    {
+      "id": "telehealth",
+      "name": "Telehealth",
+      "definition": "Virtual care used to reduce barriers to specialty, behavioral or primary care.",
+      "include": "Telehealth or virtual visits offered, expanded or named as a need; tele-psychiatry; remote specialist consults.",
+      "exclude": "A physical mobile health unit or outreach clinic (use Mobile/Remote Clinics). Patient portals or phone reminders with no care delivered.",
+      "cues": [
+        "telehealth",
+        "telemedicine",
+        "virtual visit",
+        "virtual care",
+        "tele-psych"
+      ],
+      "source": "Proposed by the pilot analysis; not in the revised codebook"
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "internal",
+      "name": "Runs it",
+      "definition": "The hospital (or its own unit, e.g., its counseling center) operates the program itself.",
+      "evidence": "hired, established, offers, provides, operates, launched, conducted, created, initiated",
+      "not": "A program run by another organization, even if listed in the hospital's report.",
+      "cues": [
+        "we offer",
+        "we provide",
+        "we operate",
+        "will operate",
+        "will offer",
+        "will expand",
+        "will hire",
+        "our program",
+        "hospital will"
+      ],
+      "pilot_name": "Internal"
+    },
+    {
+      "id": "partnership",
+      "name": "Partners",
+      "definition": "A formal partnership or collaboration between the hospital and a named outside organization or body on this activity.",
+      "evidence": "partnership with, partner with, partnering with, member of, task force, co-response with, collaborate with [named organization]",
+      "not": "A bare list of organization names with no described joint activity - if you code one, set inferred=true and explain. Vague 'community partners' with no named organization -> set inferred=true.",
+      "cues": [
+        "in partnership with",
+        "partner with",
+        "collaborat",
+        "jointly with",
+        "together with"
+      ],
+      "pilot_name": "Partnerships"
+    },
+    {
+      "id": "grant",
+      "name": "Funds it",
+      "definition": "The hospital gives grants or money to an outside organization for this activity.",
+      "evidence": "grant to, funded, sponsored, donated to, invested in [outside organization]",
+      "not": "Generic statements that the hospital 'committed funding, staffing, and equipment' to its own plan - that is not funding an outside organization.",
+      "cues": [
+        "grant",
+        "will fund",
+        "funding to",
+        "donat",
+        "sponsor"
+      ],
+      "pilot_name": "Grant-Funding"
+    },
+    {
+      "id": "priority",
+      "name": "Names it a priority",
+      "definition": "The hospital names the topic as a community need, priority, or goal without describing a specific program for it on this page.",
+      "evidence": "priority, need, goal, focus area, significant health need, top needs",
+      "not": "Views of key informants or survey respondents reported in the assessment unless the hospital adopts them as its own priorities - if you code those, set inferred=true and note 'informant view'.",
+      "cues": [
+        "priority",
+        "prioritized",
+        "significant need",
+        "identified need",
+        "ranked"
+      ],
+      "pilot_name": "Priority"
+    }
+  ],
+  "activities": [
+    {
+      "id": "education",
+      "name": "Education",
+      "definition": "An activity intended to improve people's health-related knowledge or skills so they can prevent illness, manage health conditions, or access care.",
+      "examples": [
+        "Diabetes self-management or nutrition classes",
+        "Workshops on mental health, substance use, or overdose prevention",
+        "Prenatal, childbirth, and parenting education",
+        "Teaching people how to recognize symptoms or navigate available services",
+        "Health-information campaigns using printed materials, websites, or community presentations"
+      ],
+      "cues": [
+        "class",
+        "workshop",
+        "education",
+        "health fair",
+        "campaign",
+        "teach"
+      ]
+    },
+    {
+      "id": "screening",
+      "name": "Screening",
+      "definition": "A planned activity using tests, measurements, or standardized questions to identify possible undiagnosed conditions or elevated health risks, typically among people without recognized symptoms of the condition being screened for.",
+      "examples": [
+        "Blood pressure checks for hypertension",
+        "Mammography for breast cancer",
+        "Blood glucose testing for diabetes",
+        "Standardized questionnaires for depression or unhealthy alcohol use"
+      ],
+      "cues": [
+        "screening",
+        "blood pressure check",
+        "mammogra",
+        "glucose test",
+        "questionnaire"
+      ]
+    },
+    {
+      "id": "treatment",
+      "name": "Treatment",
+      "definition": "An intervention delivered to a person with an identified health condition or clinical need, intended to improve health, reduce symptoms, prevent complications, or restore functioning.",
+      "examples": [
+        "Providing medication to manage diabetes or hypertension",
+        "Offering psychotherapy or other mental health care",
+        "Providing medications and counseling for substance use disorders",
+        "Delivering dental care, surgery, or rehabilitation"
+      ],
+      "cues": [
+        "treatment",
+        "therapy",
+        "counseling",
+        "medication",
+        "dental care",
+        "rehabilitation",
+        "clinic"
+      ]
+    },
+    {
+      "id": "financial_assistance",
+      "name": "Financial assistance",
+      "definition": "Free or discounted hospital care provided to eligible patients who cannot afford all or part of their medical bills, under the hospital's financial assistance policy.",
+      "examples": [
+        "Providing free care to patients who meet income-based eligibility criteria",
+        "Reducing bills for eligible uninsured or underinsured patients",
+        "Forgiving eligible charges through the hospital's financial assistance program"
+      ],
+      "cues": [
+        "financial assistance",
+        "charity care",
+        "free care",
+        "discounted care",
+        "sliding fee"
+      ]
+    },
+    {
+      "id": "grants",
+      "name": "Grants",
+      "definition": "Financial awards to community organizations or other external partners to support specified programs, services, or organizational capacity intended to improve community health, rather than to purchase goods or services for the hospital.",
+      "examples": [
+        "Funding a food bank to expand access to nutritious food",
+        "Awarding funds to a nonprofit providing mental health or substance use services",
+        "Supporting a community organization's housing or transportation program",
+        "Funding local health education or violence-prevention initiatives"
+      ],
+      "cues": [
+        "grant",
+        "funding to",
+        "award",
+        "donat",
+        "sponsor"
+      ]
+    },
+    {
+      "id": "advocacy",
+      "name": "Advocacy",
+      "definition": "Organized efforts to encourage decision-makers to adopt, change, fund, or implement policies and practices that address identified community health needs.",
+      "examples": [
+        "Supporting policies that expand access to affordable health care",
+        "Advocating for affordable housing or public transportation",
+        "Encouraging tobacco-control policies",
+        "Working with a coalition to seek funding for community mental health services",
+        "Providing testimony or policy recommendations to public officials"
+      ],
+      "cues": [
+        "advocat",
+        "policy",
+        "testimony",
+        "legislat",
+        "coalition to seek"
+      ]
+    }
+  ],
+  "policy": [
+    "Per document: CHNA and IS findings are kept apart so need can be compared with action.",
+    "Multi-label: one passage may support several domains.",
+    "Strict evidence: code only what the page states; mark anything inferred.",
+    "Umbrella priorities are split into the domains their text names.",
+    "Every finding carries a quote and a page.",
+    "Programmes for the hospital's own staff are out of scope.",
+    "Each activity the hospital runs, funds or partners on is also given one activity type.",
+    "When a specific code and a general code both fit, the specific one is used (Breast Cancer Screening, not Cancer Screening).",
+    "A code is used only in the mechanisms the codebook defines for it."
+  ]
+}
