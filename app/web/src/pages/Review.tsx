@@ -5,7 +5,7 @@ import { type Verdict, api, useData } from '../api'
 import type { Codebook, Finding, Run } from '../api/types'
 import PageView from '../components/PageView'
 import { useApp } from '../components/Shell'
-import { Loading, NoRun, PageHead } from '../components/ui'
+import { Loading, NoRun, PageHead, ScoreWhy } from '../components/ui'
 import { gsap, reducedMotion, useGSAP } from '../lib/motion'
 
 const WORST = { not_found: 0, wrong_page: 1, tolerant: 2, normalised: 3, exact: 4 }
@@ -167,7 +167,7 @@ function Desk({ run, codebook, reload }: { run: Run; codebook: Codebook; reload:
                   <span className="small muted" style={{ width: 150 }}>Score {f.score.toFixed(2)} · bar {f.threshold.toFixed(2)}</span>
                   <div className="score-bar" style={{ flex: 1 }}><i style={{ width: `${f.score * 100}%` }} /><em style={{ left: `${f.threshold * 100}%` }} /></div>
                 </div>
-                {f.note && <p className="sub">The AI's note: {f.note}</p>}
+                <ScoreWhy f={f} />
                 {f.meaning_supported === false && !f.argued && <p className="sub">Second reader: {f.meaning_reason}</p>}
                 {f.second_look && <div className={`note mt ${f.second_look.supported ? '' : 'warn'}`}><Info /><span><b>{f.second_look.strong ? 'Also checked by a stronger model' : 'Read again with the neighbouring page'}.</b> It {f.second_look.supported ? 'supports the code' : 'does not support the code'}: {f.second_look.reason}
                   {(f.second_look.pages_before.length > 0 || f.second_look.page_after) && <> It was shown page {[...f.second_look.pages_before, f.second_look.page_after].filter(Boolean).join(' and ')} as well.</>}</span></div>}

@@ -98,7 +98,7 @@ function Changes({ v }: { v: Version }) {
 export default function Codebook() {
   const view = useView<'codebook' | 'original' | 'suggestions' | 'versions' | 'policy'>('codebook', ['codebook', 'original', 'suggestions', 'versions', 'policy'])
   const { hospital, refresh, me } = useApp()
-  const admin = me.user?.role === 'admin'
+  const admin = me.user?.role !== 'second'          // reviewers and administrators change the codebook
   const book = useData(() => api.codebook())
   const versions = useData(() => api.versions())
   const impact = useData(() => api.impact())

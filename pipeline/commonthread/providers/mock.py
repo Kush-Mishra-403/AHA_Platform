@@ -112,6 +112,11 @@ def _readings() -> dict:
     return _READINGS.get(path, {})
 
 
+MEANING_OF = {"priority": "The hospital names {name} as a need it means to address.",
+              "internal": "The hospital itself runs work on {name}.",
+              "partnership": "The hospital works with other organisations on {name}.",
+              "grant": "The hospital gives money to others for {name}."}
+
 class MockProvider(Provider):
     name = "mock"
     paid = False
@@ -185,6 +190,13 @@ class MockProvider(Provider):
                     "confidence": confidence,
                     "note": "A statistic. The page does not say the hospital treats it as a priority." if bare_number
                             else "" if stated else "Mechanism not stated on the page; recorded as a named priority.",
+                    # The reason for the score, in the three parts the instructions ask for
+                    "meaning": MEANING_OF[mech_id].format(name=domain["name"].lower()),
+                    "fit": ("edge: the same passage also speaks to " + ", ".join(d["name"].lower() for d in hits if d is not domain)
+                            + ", so another code could fit") if len(hits) > 1 else f"core: the passage is about {domain['name'].lower()}, what this code exists to capture",
+                    "against": ("it may be a list of other organisations rather than the hospital's own work" if speaker == "resource_list"
+                                else "it may be a background statistic rather than a priority the hospital set" if bare_number
+                                else "the page does not say who runs it" if not stated else "none"),
                 })
         first_line = next((l.strip() for l in page_text.splitlines() if l.strip()), "")
         return {"rows": rows, "uncovered": uncovered, "page_summary": first_line[:80]}

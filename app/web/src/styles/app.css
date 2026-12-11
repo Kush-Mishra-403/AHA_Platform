@@ -743,3 +743,18 @@ a.badge { text-decoration: none; }
 .r-table tr.band td { font-weight: 650; background: #eef2f8; }
 .r-quote { margin: 8px 0 12px; padding: 10px 16px; border-left: 3px solid #c9d2e0; background: #f7f9fc; font-style: italic; max-width: 72ch; }
 .r-quote cite { display: block; font-style: normal; font-size: 12.5px; color: #5f6d86; margin-top: 4px; }
+
+/* alert recipients: one box per kind of email, side by side, each with its switch at the top */
+.alert-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 10px; align-items: start }
+.recipients { border: 1px solid var(--line, #dfe5e2); border-radius: 10px; padding: 14px 16px 16px; margin: 0; min-width: 0; display: grid; gap: 8px }
+.recipients.off { background: var(--surface-2, rgba(127, 127, 127, .06)) }
+.recipients-head { display: flex; justify-content: space-between; align-items: center; gap: 10px }
+.recipients legend { font-weight: 650; padding: 0; float: left }
+.recipients .sub { margin: 0 }
+.pill-always { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; opacity: .75; white-space: nowrap }
+.people-ticks { display: grid; gap: 6px; margin: 6px 0 10px }
+.people-ticks .switch { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
+
+/* The AI's reason for its score */
+.score-why { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-s); }
+.score-why h3 { margin: 0; font-size: 14px; }

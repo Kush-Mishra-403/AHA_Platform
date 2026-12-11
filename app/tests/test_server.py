@@ -250,7 +250,9 @@ def test_roles_accounts_and_settings(site):
     client.post("/api/logout")
     assert client.post("/api/login", json={"email": "ben@example.org", "password": "another pass"}).status_code == 200
     assert client.put("/api/settings", json={"cap_usd": 500}).status_code == 403
-    assert client.get("/api/users").status_code == 403
+    assert client.get("/api/users").status_code == 200                 # a reviewer can read the people list
+    assert client.post("/api/users", json={"name": "Eve", "email": "eve@example.org", "password": "long enough", "role": "admin"}).status_code == 403
+    assert client.get("/api/audit").status_code == 403                 # the history log is the administrator's
     assert client.get("/api/settings").get_json()["alerts"]["slack_webhook"] == "set"       # a reviewer does not see the address
     assert client.delete("/api/hospitals/9_901").status_code == 403
 
@@ -277,6 +279,61 @@ def test_a_failed_run_is_recorded_and_alerts_do_not_break_it(site, monkeypatch):
     assert run["status"] == "failed" and "no needs assessment" in run["error"]
     sent = jobs.alert(app.db, "test", "body")
     assert sent["slack"].startswith("failed") and sent["email"].startswith("failed")       # reported, not raised
+
+
+def test_each_kind_of_alert_goes_to_its_own_list(site, monkeypatch):
+    app, client = site
+    client.post("/api/users", json={"name": "Ben", "email": "ben@example.org", "password": "another pass", "role": "reviewer"})
+    ben = next(u["id"] for u in client.get("/api/users").get_json() if u["name"] == "Ben")
+    client.put("/api/settings", json={"alerts": {"smtp_host": "mail.example", "email_to": "old@example.org"}})
+    assert jobs.recipients(app.db, "problem") == ["old@example.org"]                         # saved before there were two lists
+    client.put("/api/settings", json={"alerts": {"smtp_host": "mail.example", "on_finish": True,
+                                                 "problem_people": [ben], "problem_extra": "lead@example.org, BEN@example.org",
+                                                 "finish_people": [], "finish_extra": "team@example.org"}})
+    assert jobs.recipients(app.db, "problem") == ["ben@example.org", "lead@example.org"]     # a person and an address, once each
+    assert jobs.recipients(app.db, "finish") == ["team@example.org"]
+    assert jobs.recipients(app.db, "test") == ["ben@example.org", "lead@example.org", "team@example.org"]
+    sent = []
+
+    class Mail:
+        def __init__(self, *a, **k): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def starttls(self): pass
+        def login(self, *a): pass
+        def send_message(self, m): sent.append(m["To"])
+    monkeypatch.setattr(jobs.smtplib, "SMTP", Mail)
+    jobs.alert(app.db, "Run finished: X", "body", kind="finish")
+    jobs.alert(app.db, "Run failed: X", "body")
+    assert sent == ["team@example.org", "ben@example.org, lead@example.org"]
+
+
+def test_alerts_use_the_agreed_wording(site, monkeypatch):
+    from app.server import messages
+    app, client = site
+    run = {"id": 7, "kind": "main", "started": 1_000_000.0, "finished": 1_000_000.0 + 22 * 60}
+    done = messages.run_finished("Cedar Hollow Hospital", "9_906", run, 127, 71, 56, 4, [{"kind": "new", "name": "Dental care"}])
+    assert done["subject"] == "AHA Project - [Common Thread] Run Finished and Pending Review \u2013 Cedar Hollow Hospital"
+    text = messages.as_text(done)
+    assert "60 passages are waiting for a person" in text and "Dental care" in text and "give your feedback" in text
+    admin = messages.as_text(messages.admin_tasks("X", "1", run, 0.78, 3.5, None, [], (149224549.0, 139465412.0), ["Transportation"], [], True))
+    assert "$149.2M printed, $139.5M read" in admin and "Transportation" in admin and "held back" in admin
+    failed = messages.run_failed("Cedar Hollow Hospital", "9_906", run, "Second reading of the IS", 0.78, "KeyError: 'x'")
+    assert failed["subject"] == "[Common Thread] Run failed \u2013 Cedar Hollow Hospital (9_906)"
+    assert "<script" not in messages.as_html(messages.run_failed("<script>", "1", run, "s", 0, "<b>e</b>"))     # names are escaped
+    sent = []
+
+    class Mail:
+        def __init__(self, *a, **k): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def starttls(self): pass
+        def login(self, *a): pass
+        def send_message(self, m): sent.append(m)
+    monkeypatch.setattr(jobs.smtplib, "SMTP", Mail)
+    client.put("/api/settings", json={"alerts": {"smtp_host": "mail.example", "problem_people": [], "problem_extra": "lead@example.org"}})
+    assert client.post("/api/settings/test-alert").get_json()["email"] == "sent to lead@example.org"
+    assert sent[0]["Subject"] == "[Common Thread] Test alert" and sent[0].get_content_type() == "multipart/alternative"
 
 
 def test_a_decision_follows_its_passage_through_a_recode(site):
@@ -308,7 +365,7 @@ def test_the_mock_opens_without_a_password_and_lets_a_person_switch_reviewer(sit
     me = client.get("/api/me").get_json()                          # opens as the first administrator
     assert me["mock"] and me["user"]["name"] == "Ada" and [p["name"] for p in me["people"]] == ["Ada", "Ben"]
     assert client.post("/api/login", json={"user_id": 2}).get_json()["user"]["name"] == "Ben"
-    assert client.get("/api/users").status_code == 403           # Ben is a reviewer, not an administrator
+    assert client.patch("/api/users/1", json={"role": "reviewer"}).status_code == 403     # Ben is a reviewer, not an administrator
     assert client.post("/api/login", json={"user_id": 99}).status_code == 404
 
 
@@ -414,6 +471,9 @@ def test_the_blind_check_mixes_ai_accepted_and_ai_rejected_passages_without_the_
     rejected = record["blind_rejected"]
     assert accepted and rejected                                                              # both kinds are in the mix
     assert all(f["domain"] == "" and f["mechanism"] == "" and f["score"] == 0 and not f["reasons"] for f in accepted)
+    assert all(not (f["meaning"] or f["fit"] or f["against"] or f["score_why"]) for f in accepted)     # nor the AI's reason
+    shown = [f for f in record["findings"] if not f.get("blind")]
+    assert shown and all(f["meaning"] and f["score_why"].startswith("AI's confidence") for f in shown)  # every other finding has it
     assert all(set(r) >= {"key", "quote", "page"} and not r["domain"] and r["blind"] == "open" for r in rejected)
     assert "withdrawn" not in record                                                          # the label of a rejected passage is not sent
     stored = app.db.record("9_901")
@@ -600,7 +660,8 @@ def test_the_report_is_built_for_all_hospitals_or_one_and_its_text_is_written_fr
     client.post("/api/users", json={"name": "Rev", "email": "rev@example.org", "password": "long enough 1", "role": "reviewer"})
     rid = next(u["id"] for u in client.get("/api/users").get_json() if u["name"] == "Rev")
     client.post("/api/login", json={"user_id": rid})
-    assert client.get("/api/report").status_code == 403
+    assert client.get("/api/report").status_code == 200                # reviewers see every result, the report included
+    assert client.put("/api/settings", json={"cap_usd": 1}).status_code == 403       # and read the settings, not change them
 
 
 def test_the_feedback_checker_holds_new_feedback_until_it_is_tested(site):
@@ -625,3 +686,17 @@ def test_the_feedback_checker_holds_new_feedback_until_it_is_tested(site):
     client.put(f"/api/hospitals/9_901/decisions/{keys[0]}", json={"decision": "accept"})          # a new decision waits again
     assert client.get("/api/feedback").get_json()["checker"]["pending"] == 1
     assert client.post("/api/feedback/check/use").get_json()["ok"] and client.get("/api/feedback").get_json()["checker"]["pending"] == 0
+
+
+def test_a_run_made_before_scores_had_reasons_still_shows_how_its_score_was_reached(site):
+    app, client = site
+    upload(client)
+    run_all(app)
+    record = app.db.record("9_901")
+    for key in ("findings", "findings_before_review"):
+        for f in record[key]:
+            for k in ("meaning", "fit", "against", "score_why"):
+                f.pop(k, None)
+    app.db.save_record("9_901", record)
+    got = client.get("/api/run/9_901").get_json()["findings"]
+    assert all(f["score_why"].startswith("AI's confidence") and not f.get("meaning") for f in got if "threshold" in f)

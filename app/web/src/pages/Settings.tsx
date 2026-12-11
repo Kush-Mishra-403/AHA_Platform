@@ -1,12 +1,13 @@
 import { Bell, Info, KeyRound, Trash2, UserPlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { type Alerts, type AppSettings, type Features, api, useData } from '../api'
+import { type Alerts, type AppSettings, type Features, type User, api, useData } from '../api'
 import { useApp } from '../components/Shell'
 import { Failed, Loading, PageHead, fmt } from '../components/ui'
 import { useView } from '../components/Hub'
 
 function People() {
   const { me } = useApp()
+  const admin = me.user!.role === 'admin'
   const users = useData(() => api.users())
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'reviewer' })
   const [error, setError] = useState('')
@@ -14,25 +15,25 @@ function People() {
   if (!users.data) return null
   return (
     <section className="card" data-tour="set-people">
-      <div className="card-pad"><h2>People</h2><p className="sub">A reviewer can upload, review, edit the codebook and see everything. An administrator can also add people, change these settings and delete hospitals.</p></div>
+      <div className="card-pad"><h2>People</h2><p className="sub">A reviewer can upload, run, review, edit the codebook and see every result, and can read the settings. An administrator can also add people, change the settings, delete hospitals and keeps the history log. A second reviewer sees only the passages chosen for a second review.</p></div>
       <table className="tbl">
         <thead><tr><th>Name</th><th>Email address</th><th>Role</th><th /></tr></thead>
         <tbody>{users.data.map((u) => (
           <tr key={u.id}><td><b>{u.name}</b>{u.id === me.user!.id && <span className="muted"> (you)</span>}</td><td>{u.email}</td>
-            <td><select value={u.role} onChange={(e) => act(api.changeUser(u.id, { role: e.target.value }))} aria-label={`Role of ${u.name}`}><option value="reviewer">Reviewer</option><option value="second">Second reviewer</option><option value="admin">Administrator</option></select></td>
-            <td style={{ whiteSpace: 'nowrap' }}>
+            <td><select value={u.role} disabled={!admin} onChange={(e) => act(api.changeUser(u.id, { role: e.target.value }))} aria-label={`Role of ${u.name}`}><option value="reviewer">Reviewer</option><option value="second">Second reviewer</option><option value="admin">Administrator</option></select></td>
+            <td style={{ whiteSpace: 'nowrap' }}>{admin && <>
               <button className="btn sm" onClick={() => { const p = window.prompt(`A new password for ${u.name} (at least 8 characters)`); if (p) act(api.changeUser(u.id, { password: p })) }}><KeyRound />New password</button>{' '}
-              {u.id !== me.user!.id && <button className="btn sm bad" aria-label={`Remove ${u.name}`} onClick={() => { if (window.confirm(`Remove ${u.name}? Their decisions stay in the history.`)) act(api.deleteUser(u.id)) }}><Trash2 /></button>}
+              {u.id !== me.user!.id && <button className="btn sm bad" aria-label={`Remove ${u.name}`} onClick={() => { if (window.confirm(`Remove ${u.name}? Their decisions stay in the history.`)) act(api.deleteUser(u.id)) }}><Trash2 /></button>}</>}
             </td></tr>
         ))}</tbody>
       </table>
-      <form className="card-pad editor-row" onSubmit={(e) => { e.preventDefault(); act(api.addUser(form)).then(() => setForm({ name: '', email: '', password: '', role: 'reviewer' })) }}>
+      {admin && <form className="card-pad editor-row" onSubmit={(e) => { e.preventDefault(); act(api.addUser(form)).then(() => setForm({ name: '', email: '', password: '', role: 'reviewer' })) }}>
         <label className="field">Name<input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
         <label className="field">Email address<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
         <label className="field">Password<input type="text" minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required /></label>
         <label className="field">Role<select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}><option value="reviewer">Reviewer</option><option value="second">Second reviewer</option><option value="admin">Administrator</option></select></label>
         <button className="btn primary"><UserPlus />Add</button>
-      </form>
+      </form>}
       {error && <div className="card-pad" style={{ paddingTop: 0 }}><div className="note warn">{error}</div></div>}
     </section>
   )
@@ -196,11 +197,43 @@ function CostTab(props: TabProps) {
   )
 }
 
+/** One list of who is emailed for a kind of alert: people with an account, ticked, and other addresses typed in. */
+function Recipients({ kind, title, hint, alerts, setAlert, people, admin, switchKey }: {
+  kind: 'problem' | 'finish' | 'admin'; title: string; hint: string; alerts: Partial<Alerts>; people: User[]; admin: boolean
+  setAlert: (k: keyof Alerts, v: Alerts[keyof Alerts]) => void
+  /** An optional kind is switched on and off here; one with no switch is always sent. */
+  switchKey?: 'on_finish' | 'on_admin'
+}) {
+  const before = kind === 'problem' || (kind === 'finish' && alerts.on_finish) ? alerts.email_to ?? '' : ''   // settings saved when one box served both
+  const ids = alerts[`${kind}_people`] ?? []
+  const extra = alerts[`${kind}_extra`] ?? (alerts.problem_people || alerts.problem_extra !== undefined ? '' : before)
+  const toggle = (id: number, on: boolean) => setAlert(`${kind}_people`, on ? [...ids, id] : ids.filter((x) => x !== id))
+  const on = switchKey ? !!alerts[switchKey] : true
+  return (
+    <fieldset className={`recipients ${on ? '' : 'off'}`}>
+      <div className="recipients-head">
+        <legend>{title}</legend>
+        {switchKey ? <label className="switch"><input type="checkbox" checked={on} disabled={!admin} aria-label={`Send: ${title}`}
+          onChange={(e) => setAlert(switchKey, e.target.checked)} /> {on ? 'On' : 'Off'}</label>
+          : <span className="pill-always">Always sent</span>}
+      </div>
+      <p className="sub">{hint}</p>
+      {!on ? <p className="muted small">Switched off. Turn it on to choose who receives it.</p> : <>
+      {people.length > 0 && <div className="people-ticks">{people.map((u) => (
+        <label key={u.id} className="switch"><input type="checkbox" checked={ids.includes(u.id)} disabled={!admin} onChange={(e) => toggle(u.id, e.target.checked)} />
+          {u.name} <span className="muted">{u.email}</span></label>))}</div>}
+      <label className="field">Other addresses (separate with commas)<input type="text" value={extra} placeholder="someone@umich.edu" disabled={!admin}
+        onChange={(e) => setAlert(`${kind}_extra`, e.target.value)} /></label></>}
+    </fieldset>
+  )
+}
+
 /** Y, Z, and how the tool runs: runs, review, cost saving, alerts and people, each on its own tab. */
 export default function Settings() {
   const { me, refresh } = useApp()
   const admin = me.user!.role === 'admin'
   const { data, error, reload } = useData(() => api.settings())
+  const people = useData(() => (admin ? api.users() : Promise.resolve([])), [admin])
   const [s, setS] = useState<AppSettings | null>(null)
   const [message, setMessage] = useState('')
   const tab = useView<Tab>('runs', ['runs', 'review', 'cost', 'alerts', 'people'])
@@ -208,7 +241,7 @@ export default function Settings() {
   if (error) return <Failed error={error} />
   if (!s) return <Loading />
   const alerts = s.alerts as Partial<Alerts>
-  const setAlert = (k: keyof Alerts, v: string | boolean) => setS({ ...s, alerts: { ...alerts, [k]: v } })
+  const setAlert = (k: keyof Alerts, v: Alerts[keyof Alerts]) => setS({ ...s, alerts: { ...alerts, [k]: v } })
   const save = () => api.saveSettings({ cap_usd: s.cap_usd, vision_mode: s.vision_mode, auto_start: s.auto_start, alerts: s.alerts, features: s.features, coding_model: s.coding_model })
     .then(() => { setMessage('Saved.'); reload(); refresh() }, (e) => setMessage(e.message))
   const test = () => api.testAlert().then((r) => setMessage(Object.keys(r).length ? Object.entries(r).map(([k, v]) => `${k}: ${v}`).join(' · ') : 'Nothing is set up to send to yet. Save a Slack link or the email settings first.'), (e) => setMessage(e.message))
@@ -227,11 +260,11 @@ export default function Settings() {
       {tab === 'runs' && <RunsTab {...props} />}
       {tab === 'review' && <ReviewTab {...props} />}
       {tab === 'cost' && <CostTab {...props} />}
-      {tab === 'people' && admin && <People />}
+      {tab === 'people' && <People />}
       {tab === 'alerts' && <div className="stack">
         <section className="card card-pad" data-tour="set-alerts">
           <h2><Bell size={18} /> Alerts</h2>
-          <p className="sub">When a run fails, or stops at the spending cap, the tool posts to a Slack channel and sends an email. Fill in either or both.</p>
+          <p className="sub">When a run fails, or stops at the spending cap, the tool posts to a Slack channel and emails the people chosen below. It can also say when a run finishes. Slack gets every alert; each kind of email has its own list.</p>
           <div className="grid cols-2 mt">
             <div>
               <h3>Slack</h3>
@@ -246,11 +279,16 @@ export default function Settings() {
                 {text('smtp_user', 'Account to sign in as', 'alerts@your-domain.org')}
                 {text('email_from', 'From address', 'alerts@your-domain.org')}
               </div>
-              {text('email_to', 'Send to (separate addresses with commas)', 'you@umich.edu, teammate@umich.edu')}
               <p className="sub">The mail account's password is never stored here. It is read from the server's <code>CT_SMTP_PASSWORD</code> setting, which is {s.smtp_password_set ? 'set' : 'not set yet'}.</p>
             </div>
           </div>
-          <label className="switch mt"><input type="checkbox" checked={!!alerts.on_finish} disabled={!admin} onChange={(e) => setAlert('on_finish', e.target.checked)} /> Also tell us when a run finishes</label>
+          <h3 className="mt">Who receives which email</h3>
+          <div className="alert-lists">
+            <Recipients kind="problem" title="When something goes wrong" hint="A run fails, or stops at the spending cap." alerts={alerts} setAlert={setAlert} people={people.data ?? []} admin={admin} />
+            <Recipients kind="finish" switchKey="on_finish" title="When a run finishes" hint="Things for reviewers to do: finish the classification, give feedback, review the AI's codebook suggestions." alerts={alerts} setAlert={setAlert} people={people.data ?? []} admin={admin} />
+            <Recipients kind="admin" switchKey="on_admin" title="Admin tasks after a run" hint="Codebook suggestions to decide, spending tables that do not add up, gaps, the federal checklist, feedback held back." alerts={alerts} setAlert={setAlert} people={(people.data ?? []).filter((u) => u.role === 'admin')} admin={admin} />
+          </div>
+          <p className="sub mt">Slack, if set up, gets every alert that is switched on.</p>
           {admin && <div className="row mt"><button className="btn" onClick={test}>Send a test alert</button></div>}
         </section>
       </div>}

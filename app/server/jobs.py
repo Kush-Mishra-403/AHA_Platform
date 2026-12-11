@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import re
 from difflib import SequenceMatcher
 import smtplib
 import threading
@@ -16,7 +17,7 @@ import traceback
 import urllib.request
 from email.message import EmailMessage
 
-from . import config, ingest
+from . import config, ingest, messages
 from commonthread.ledger import BudgetError, Gateway
 from commonthread.pipeline import run_packet
 from commonthread.stages import anatomy, feedback, outputs, pagereader, routing, textlayer
@@ -347,7 +348,18 @@ def blind_keys(db, hospital_id: str, record: dict) -> dict[str, str]:
 
 
 HIDDEN = {"domain": "", "mechanism": "", "activity": "none", "note": "", "reasons": [], "meaning_supported": None, "meaning_reason": "",
-          "confidence": 0, "score": 0, "audit": False, "label_only": False}
+          "confidence": 0, "score": 0, "audit": False, "label_only": False, "meaning": "", "fit": "", "against": "", "score_why": ""}
+
+
+def explain_scores(record: dict) -> dict:
+    """A run made before scores carried their working gets it now: the steps from the AI's confidence to the score are
+    arithmetic on what the record already holds, so they can be shown for any run. The AI's own reason cannot be added
+    afterwards; such a finding shows its note instead."""
+    for key in ("findings", "findings_before_review"):
+        for f in record.get(key, []):
+            if "score_why" not in f and f.get("check") in routing.CHECK_WEIGHT and "threshold" in f and "route" in f:
+                f["score_why"] = routing.score_steps(f, f["score"], f["threshold"], f["route"] == "accept")
+    return record
 
 
 def for_review(db, hospital_id: str, record: dict) -> dict:
@@ -466,28 +478,101 @@ def apply_decisions(db, hospital_id: str) -> dict | None:
 # ---------------------------------------------------------------------------------------------------
 # Alerts
 # ---------------------------------------------------------------------------------------------------
-def alert(db, subject: str, body: str) -> dict:
-    """Send to Slack and by email, as set up in the app. Returns what was sent, and any error, for the caller to show."""
+ALERT_KEYS = ("slack_webhook", "smtp_host", "smtp_port", "smtp_user", "email_from", "email_to", "on_finish", "on_admin",
+              "problem_people", "problem_extra", "finish_people", "finish_extra", "admin_people", "admin_extra")
+# problem: a run failed or stopped at the spending cap (always sent). finish: things for reviewers after a run (on_finish).
+# admin: things for administrators after a run (on_admin, off by default).
+ALERT_KINDS = ("problem", "finish", "admin")
+SWITCH = {"finish": "on_finish", "admin": "on_admin"}
+
+
+def _addresses(text: str) -> list[str]:
+    return [a for a in re.split(r"[\s,;]+", text or "") if "@" in a]
+
+
+def recipients(db, kind: str) -> list[str]:
+    """Who is emailed for this kind of alert: the people ticked for it, at their current address, and any other
+    addresses typed in. A test goes to both lists. Settings saved before there were two lists had one box for both."""
+    cfg = db.setting("alerts", {}) or {}
+    if kind == "test":
+        every = [a for k in ALERT_KINDS if k == "problem" or cfg.get(SWITCH[k]) for a in recipients(db, k)]
+        return [a for n, a in enumerate(every) if a.lower() not in {b.lower() for b in every[:n]}]
+    people, extra = cfg.get(f"{kind}_people"), cfg.get(f"{kind}_extra")
+    if people is None and extra is None:
+        people, extra = [], ("" if kind == "admin" else cfg.get("email_to", ""))
+    ids = [int(i) for i in people or [] if str(i).isdigit()]
+    found = [r["email"] for r in db.all(f"SELECT email FROM users WHERE id IN ({','.join('?' * len(ids))}) ORDER BY id", *ids)] if ids else []
+    out = []
+    for a in found + _addresses(extra):
+        if a.lower() not in {b.lower() for b in out}:
+            out.append(a)
+    return out
+
+
+def send(db, m: dict) -> dict:
+    """Send one of the agreed messages (messages.py): formatted email to the list for its kind, and a Slack post."""
+    return alert(db, m["subject"], messages.as_text(m), kind=m["kind"], html_body=messages.as_html(m), slack=messages.as_slack(m))
+
+
+def after_run(db, job: dict, name: str, record: dict) -> None:
+    """The optional alerts when a run finishes: things for reviewers, and things for administrators."""
+    cfg = db.setting("alerts", {}) or {}
+    if not (cfg.get("on_finish") or cfg.get("on_admin")):
+        return
+    hid, run = job["hospital_id"], db.one("SELECT * FROM runs WHERE id = ?", job["id"])
+    found = record.get("findings", [])
+    waiting = sum(1 for f in found if f.get("final") == "pending")
+    accepted = sum(1 for f in found if f.get("final") == "accepted" and not f.get("reviewed"))
+    candidates = (record.get("codebook") or {}).get("candidates") or []
+    if cfg.get("on_finish"):
+        try:
+            blind = len(blind_keys(db, hid, record)) if record.get("findings_before_review") is not None else 0
+        except Exception:
+            blind = 0
+        send(db, messages.run_finished(name, hid, run, len(found), accepted, waiting, blind, candidates))
+    if cfg.get("on_admin"):
+        sh = record.get("schedule_h") or {}
+        total = next((c for c in sh.get("checks", []) if c.get("line") == "7k" and not c.get("ok")), None)
+        spending = (total["expected"], total["found"]) if total and sh.get("reconciles") is False else None
+        gaps = [t.get("label") or "a need" for t in record.get("threads", []) if t.get("status") in ("no_strategy", "not_addressed_no_reason")]
+        checklist = record.get("checklist") or {}
+        missing = [c.get("label") or c.get("id", "") for c in checklist.get("chna", []) + checklist.get("is", []) if c.get("found") is False]
+        from . import checker
+        last = checker.state(db).get("last") or {}
+        send(db, messages.admin_tasks(name, hid, run, run["spent"], spent_all(db), db.setting("cap_usd"), candidates, spending, gaps,
+                                      missing, last.get("verdict") == "held_back"))
+
+
+def spent_all(db) -> float:
+    return float(db.one("SELECT COALESCE(SUM(usd), 0) AS s FROM spend")["s"])
+
+
+def alert(db, subject: str, body: str, kind: str = "problem", html_body: str = "", slack: str = "") -> dict:
+    """Send to Slack and by email, as set up in the app. Slack gets every alert; email goes to the list for this kind.
+    Returns what was sent, and any error, for the caller to show."""
     import os
     cfg, out = db.setting("alerts", {}) or {}, {}
+    to = recipients(db, kind)
     if cfg.get("slack_webhook"):
         try:
-            data = json.dumps({"text": f"*{subject}*\n{body}"}).encode("utf-8")
+            data = json.dumps({"text": slack or f"*{subject}*\n{body}"}).encode("utf-8")
             urllib.request.urlopen(urllib.request.Request(cfg["slack_webhook"], data=data, headers={"Content-Type": "application/json"}), timeout=15)
             out["slack"] = "sent"
         except Exception as exc:
             out["slack"] = f"failed: {exc}"
-    if cfg.get("smtp_host") and cfg.get("email_to"):
+    if cfg.get("smtp_host") and to:
         try:
             message = EmailMessage()
-            message["Subject"], message["From"], message["To"] = subject, cfg.get("email_from") or cfg.get("smtp_user", ""), cfg["email_to"]
+            message["Subject"], message["From"], message["To"] = subject, cfg.get("email_from") or cfg.get("smtp_user", ""), ", ".join(to)
             message.set_content(body)
+            if html_body:
+                message.add_alternative(html_body, subtype="html")
             with smtplib.SMTP(cfg["smtp_host"], int(cfg.get("smtp_port") or 587), timeout=20) as server:
                 server.starttls()
                 if cfg.get("smtp_user"):
                     server.login(cfg["smtp_user"], os.environ.get("CT_SMTP_PASSWORD", ""))
                 server.send_message(message)
-            out["email"] = "sent"
+            out["email"] = f"sent to {', '.join(to)}"
         except Exception as exc:
             out["email"] = f"failed: {exc}"
     return out
@@ -584,9 +669,7 @@ class Worker(threading.Thread):
             db.run("UPDATE runs SET status = 'done', stage = 'Finished', finished = ?, models = ? WHERE id = ?", time.time(),
                    json.dumps({k: v["model"] for k, v in record["manifest"]["routing"].items()}), job["id"])
             db.log(None, "run finished", job["hospital_id"], run=job["id"], kind=job["kind"], findings=len(record["findings"]))
-            if (db.setting("alerts", {}) or {}).get("on_finish"):
-                spent = db.one("SELECT spent FROM runs WHERE id = ?", job["id"])["spent"]
-                alert(db, f"Run finished: {name}", f"{len(record['findings'])} findings. Cost ${spent:.2f}.")
+            after_run(db, job, name, record)
         except Waiting as out:
             options = {**json.loads(job["options"] or "{}"), "batch_out": out.batch}
             db.run("UPDATE runs SET status = 'waiting', stage = ?, options = ? WHERE id = ?",
@@ -595,13 +678,18 @@ class Worker(threading.Thread):
         except Stopped:
             db.run("UPDATE runs SET status = 'stopped', stage = 'Stopped by a person', finished = ? WHERE id = ?", time.time(), job["id"])
         except BudgetError as stop:
+            stage = db.one("SELECT stage FROM runs WHERE id = ?", job["id"])["stage"]
             db.run("UPDATE runs SET status = 'failed', stage = 'Stopped at the spending cap', error = ?, finished = ? WHERE id = ?", str(stop), time.time(), job["id"])
-            alert(db, f"Run stopped at the spending cap: {name}", str(stop))
+            up_to = re.search(r"up to \$(\d+(?:\.\d+)?)", str(stop))
+            send(db, messages.cap_stop(name, job["hospital_id"], db.one("SELECT * FROM runs WHERE id = ?", job["id"]), stage,
+                                       db.setting("cap_usd"), spent_all(db), float(up_to.group(1)) if up_to else None))
         except Exception as exc:
+            stage = db.one("SELECT stage FROM runs WHERE id = ?", job["id"])["stage"]
             db.run("UPDATE runs SET status = 'failed', stage = 'Failed', error = ?, finished = ? WHERE id = ?",
                    f"{type(exc).__name__}: {exc}", time.time(), job["id"])
             db.log(None, "run failed", job["hospital_id"], run=job["id"], error=str(exc), trace=traceback.format_exc()[-1500:])
-            alert(db, f"Run failed: {name}", f"{type(exc).__name__}: {exc}\n\nThe run can be started again; answers already paid for are reused.")
+            run = db.one("SELECT * FROM runs WHERE id = ?", job["id"])
+            send(db, messages.run_failed(name, job["hospital_id"], run, stage, run["spent"], f"{type(exc).__name__}: {exc}"))
         finally:
             self.stopping.discard(job["id"])
 

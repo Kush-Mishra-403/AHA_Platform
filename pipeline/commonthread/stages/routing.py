@@ -71,6 +71,37 @@ def score(finding: dict, with_look: bool = True) -> float:
     return round(s, 3)
 
 
+CHECK_WORDS = {"normalised": "quote matched once spacing and punctuation were tidied", "tolerant": "quote matched only loosely",
+               "wrong_page": "quote found on another page", "not_found": "quote not in the document"}
+
+
+def score_steps(finding: dict, s: float, threshold: float, accept: bool) -> str:
+    """How the score was reached, step by step, in words: the AI's confidence, each check that changed it, and the
+    outcome against the bar. It follows score() exactly, so the figures always agree with it."""
+    look = finding.get("second_look")
+    first = float(finding.get("confidence", 0.5))
+    steps = [f"AI's confidence {first:.2f}"]
+    if look and look["supported"]:
+        used = look["confidence"] if look["strong"] else min(max(first, look["confidence"]), LOOK_CAP)
+        if used != first:
+            steps.append(f"{used:.2f} after the {'stronger model' if look['strong'] else 'second reading with the neighbouring page'}")
+    if CHECK_WEIGHT[finding["check"]] != 1.0:
+        steps.append(f"x {CHECK_WEIGHT[finding['check']]:g} {CHECK_WORDS[finding['check']]}")
+    if finding.get("inferred"):
+        steps.append("x 0.9 mechanism inferred, not stated")
+    if finding.get("ocr"):
+        steps.append("x 0.9 page text read from a picture")
+    if (look and not look["supported"]) or (finding.get("meaning_supported") is False and not look):
+        steps.append("x 0.5 a second reader did not support the code")
+    if finding.get("flags"):
+        steps.append("x 0.9 flagged: " + ", ".join(finding["flags"]))
+    if s >= threshold and not accept:
+        end = "sent to a person for the reason shown"
+    else:
+        end = "accepted automatically" if accept else "below the bar, so sent to a person"
+    return "; ".join(steps) + f" = score {s:.2f}, bar {threshold:.2f}: {end}."
+
+
 def reasons(finding: dict) -> list[str]:
     out = []
     if finding["check"] == "not_found":
@@ -154,6 +185,7 @@ def route(findings: list[dict], thresholds: dict[str, float], default: float, au
         rate = (audit_by_domain or {}).get(f["domain"], audit_rate)
         out.append({**f, "score": s, "threshold": threshold, "route": "accept" if accept else "review",
                     "audit": accept and _in_sample(f["id"], rate), "reasons": why, "label_only": label,
+                    "score_why": score_steps(f, s, threshold, accept),
                     **({"settled_by": settled} if settled else {})})
     return audit_agreement(out)
 

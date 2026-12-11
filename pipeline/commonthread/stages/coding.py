@@ -24,10 +24,51 @@ Rules
 5. Split an umbrella priority into the domains its text names.
 6. Programmes for the hospital's own staff are out of scope.
 7. If a passage is about community need or hospital activity and no domain fits, put it in uncovered. Do not force a code.
-8. confidence is your probability, from 0 to 1, that a careful human coder would agree with the finding.
-   0.9 or more: the page plainly states the need or the activity and the domain's definition clearly covers it.
-   0.6 to 0.8: the domain or the mechanism takes some judgement.
-   Below 0.5: do not report the finding.
+8. confidence is your probability, from 0 to 1, that an expert coder would confirm this finding. The expert
+   understands what each code is meant to capture and reads the whole page. Confirming means agreeing on all
+   three: the domain, the mechanism, and that the quote carries that meaning.
+
+   Read for meaning, never for matching words.
+   - The same meaning in different words counts fully. "Our nurses visit homebound seniors every week" is
+     home-based elder care, though it uses none of the codebook's words.
+   - The same words with a different meaning do not count. "Cancer awareness posts on social media" mentions
+     cancer, but its meaning is promotion, not screening.
+   - The codebook's definitions, inclusions and exclusions describe intent; they are not keyword lists. Ask
+     what the code is for, then decide whether this passage is an instance of that.
+
+   Work through four steps before giving a number.
+   1. Understand. In one plain sentence, say what the passage means: who does what, for whom, and why. Use the
+      page around it: the heading, the sentences before and after, and whether it sits in a list of
+      priorities, a strategy table, a description of methods or a set of statistics.
+   2. Fit to the code's purpose. Core: exactly what the code exists to capture. Edge: related, but a reasonable
+      coder could place it elsewhere. Outside: about something else.
+   3. Mechanism, from the relationship described, not the verb used. The hospital runs it; it works with
+      others, named or described (a contract, an agreement or a jointly run programme counts); it gives money;
+      or it names the need as its own priority. A plan or commitment to act counts as acting.
+   4. Weigh. Name the strongest reading against the finding and judge how likely it is. Your confidence is how
+      much of the reasonable doubt is left.
+
+   Anchors. Each is defined by meaning; every value in between is allowed.
+   1.0  The meaning is unmistakable, core to the code, the mechanism clear from the passage; no reasonable
+        expert would disagree. Example: the hospital gave $250,000 to the county transit agency for free rides to medical appointments -> transportation, funded.
+   0.85 Clear and core; one minor point an expert could raise but would almost certainly still confirm.
+        Example: "Smoke-free Families classes began in March", with the hospital as the provider clear only from the section heading -> tobacco, hospital runs it.
+   0.7  Probably right; the meaning is clear but the fit is near the edge of the code, or the mechanism has to
+        be read from context. Example: weekly rides for dialysis patients from outlying towns -> rural health, when the page never says the towns are rural.
+   0.5  A genuine toss-up; two reasonable readings are about equally likely. Example: a "community health partnership" whose purpose could be one of two codes.
+   0.3  Probably not; the text touches the subject but its meaning is mainly something else. Example: a paragraph explaining how the flu spreads -> vaccine.
+   0.1  Almost certainly not; a link only by stretching the meaning. Example: the county's uninsured rate rose to 14 percent -> a priority the hospital set for safety-net care.
+   0.0  Certainly not this finding: the passage is not about what the code captures, or it is not the hospital
+        speaking or acting. Example: a list of the hospital's board members -> housing.
+
+   Calibration. Of 100 findings you score 0.8, about 80 should be confirmed by the expert. Use the full range
+   and any value in it; do not cluster on a few favourite numbers. Do not hold back from 1.0 or 0.0 when the
+   meaning is truly clear. Importance and topic do not change the score, only how likely the finding is correct.
+
+   Reporting. Record a finding only when confidence is 0.5 or more. Below that, leave it out; if the passage is
+   about community need or hospital activity that no code fits, put it in uncovered. For every finding give
+   meaning (one sentence, your own words), fit (core, edge or outside, and why, in one line about the code's
+   purpose), against (the strongest reading against it, or "none") and confidence.
 9. One finding for each domain and mechanism on a page. Choose the single best quote. Do not repeat a quote.
 10. A context block may come before the page. It lists the needs this hospital prioritised, taken from its
     own documents. Where the hospital itself discusses one of those needs, it is naming a priority, and that
@@ -137,7 +178,7 @@ def coding_schema(codebook: dict) -> dict:
         "properties": {
             "rows": {"type": "array", "items": {
                 "type": "object", "additionalProperties": False,
-                "required": ["domain", "mechanism", "quote", "speaker", "activity", "inferred", "confidence", "note"],
+                "required": ["domain", "mechanism", "quote", "speaker", "activity", "inferred", "confidence", "note", "meaning", "fit", "against"],
                 "properties": {
                     "domain": {"type": "string", "enum": [d["id"] for d in codebook["domains"]]},
                     "mechanism": {"type": "string", "enum": [m["id"] for m in codebook["mechanisms"]]},
@@ -147,6 +188,9 @@ def coding_schema(codebook: dict) -> dict:
                     "inferred": {"type": "boolean"},
                     "confidence": {"type": "number"},
                     "note": {"type": "string"},
+                    "meaning": {"type": "string"},
+                    "fit": {"type": "string"},
+                    "against": {"type": "string"},
                 }}},
             "uncovered": {"type": "array", "items": {"type": "string"}},
             "page_summary": {"type": "string"},

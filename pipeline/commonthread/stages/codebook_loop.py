@@ -42,7 +42,7 @@ def propose(uncovered: list[dict], gateway, codebook: dict) -> list[dict]:
     by_id = {p["id"]: p for p in uncovered}
     ids = {d["id"] for d in codebook["domains"]}
     out = []
-    for c in response.data["candidates"]:
+    for c in (response.data or {}).get("candidates", []):          # an answer cut off at its limit has none
         if c.get("kind") == "change" and c.get("existing_domain") not in ids:
             c = {**c, "kind": "new", "existing_domain": "", "addition": ""}      # a change to a code that does not exist is a new code
         if not (c.get("name") or "").strip():                                  # a suggestion is always named, so a person can tell them apart

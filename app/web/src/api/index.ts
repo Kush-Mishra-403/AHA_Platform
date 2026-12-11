@@ -105,7 +105,11 @@ export interface Costs { total_usd: number; calls: number; cap_usd: number | nul
   by_day: { day: string; usd: number; calls: number }[]; projection: { hospitals: number; usd: number | null; batch_usd: number | null } }
 export interface Shown { doc_type: string; page: number; domain: string; mechanism: string; quote: string; score: number; check: string }
 export interface Comparison { model: string; main_model: string; at: number; pages: number; usd: number; both: Shown[]; only_main: Shown[]; only_other: Shown[]; not_found: { main: number; other: number } }
-export interface Alerts { slack_webhook: string; smtp_host: string; smtp_port: string; smtp_user: string; email_from: string; email_to: string; on_finish: boolean }
+export interface Alerts { slack_webhook: string; smtp_host: string; smtp_port: string; smtp_user: string; email_from: string; email_to: string; on_finish: boolean
+  /** Who is emailed when a run fails or stops at the spending cap, and when a run finishes: people by id, and other addresses. */
+  problem_people: number[]; problem_extra: string; finish_people: number[]; finish_extra: string
+  /** Optional, off by default: things for administrators to do after a run. */
+  on_admin: boolean; admin_people: number[]; admin_extra: string }
 export interface Features { page_gate: boolean; argue_against: boolean; neighbour_pages: boolean; stronger_pass: boolean; verify_gaps: boolean
   community_needs: 'leave_out' | 'own_category' | 'priority'; batch: boolean; repeat_decisions: boolean; blind_check: boolean; feedback_check: boolean; adaptive_audit: boolean }
 export interface AppSettings { cap_usd: number | null; vision_mode: 'needed' | 'all' | 'off'; auto_start: boolean; alerts: Partial<Alerts>; smtp_password_set: boolean; has_key: boolean; spent_usd: number

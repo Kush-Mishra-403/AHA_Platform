@@ -23,8 +23,8 @@ export default function Agreement() {
       <section className="card card-pad" data-tour="agree-choose" style={{ marginBottom: 20 }}>
         <div className="row between">
           <div><h2>Passages for the second reviewer</h2>
-            <p className="sub">{data.chosen} chosen so far, {data.waiting} still to classify. A first reviewer sends a passage from <Link to="/review">Review</Link> after deciding it.{me.user!.role === 'admin' && ' You can also send a random share of every decided passage.'}</p></div>
-          {me.user!.role === 'admin' && <div className="row">
+            <p className="sub">{data.chosen} chosen so far, {data.waiting} still to classify. A first reviewer sends a passage from <Link to="/review">Review</Link> after deciding it.{me.user!.role !== 'second' && ' You can also send a random share of every decided passage.'}</p></div>
+          {me.user!.role !== 'second' && <div className="row">
             <label className="field inline">Share<select value={share} onChange={(e) => setShare(Number(e.target.value))}>{[0.05, 0.1, 0.2, 0.5].map((s) => <option key={s} value={s}>{fmt.pct(s)}</option>)}</select></label>
             <button className="btn" onClick={pick}><Shuffle />Send a random share</button></div>}
         </div>

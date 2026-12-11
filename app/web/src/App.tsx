@@ -31,17 +31,17 @@ import { TOUR } from './tour'
 
 // The tabs of each menu item. The first tab has the menu item's own address.
 const TABS: Record<string, HubTab[]> = {
-  review: [{ to: '/review', label: 'Review' }, { to: '/review/agreement', label: 'Reviewer agreement', admin: true }, { to: '/review/discuss', label: 'To discuss' }],
+  review: [{ to: '/review', label: 'Review' }, { to: '/review/agreement', label: 'Reviewer agreement' }, { to: '/review/discuss', label: 'To discuss' }],
   feedback: [{ to: '/feedback', label: 'How the loop works' }, { to: '/feedback/changes', label: 'Change log' }, { to: '/feedback/checks', label: 'Checks on the method' }],
-  codebook: [{ to: '/codebook', label: 'Current codebook' }, { to: '/codebook/original', label: 'Original codebook' }, { to: '/codebook/suggestions', label: 'AI suggestions', admin: true },
-    { to: '/codebook/versions', label: 'Versions', admin: true }, { to: '/codebook/policy', label: 'Coding policy' }],
+  codebook: [{ to: '/codebook', label: 'Current codebook' }, { to: '/codebook/original', label: 'Original codebook' }, { to: '/codebook/suggestions', label: 'AI suggestions' },
+    { to: '/codebook/versions', label: 'Versions' }, { to: '/codebook/policy', label: 'Coding policy' }],
   hospital: [{ to: '/hospital', label: 'Needs and plans' }, { to: '/hospital/since', label: 'Since the last assessment' }, { to: '/hospital/spend', label: 'Reported spending' },
     { to: '/hospital/more', label: 'Community voice and shared text' }, { to: '/hospital/contents', label: 'Document contents' }, { to: '/hospital/codes', label: 'Codes applied' }],
   across: [{ to: '/across', label: 'Domains and hospitals' }, { to: '/across/measures', label: 'Other measures' }, { to: '/across/figures', label: 'Report figures' }],
-  search: [{ to: '/search', label: 'Search passages' }, { to: '/search/ask', label: 'Ask the data', admin: true }],
-  audit: [{ to: '/audit', label: 'History' }, { to: '/audit/costs', label: 'Costs' }, { to: '/audit/models', label: 'Compare models' }],
+  search: [{ to: '/search', label: 'Search passages' }, { to: '/search/ask', label: 'Ask the data' }],
+  audit: [{ to: '/audit', label: 'History', admin: true }, { to: '/audit/costs', label: 'Costs' }, { to: '/audit/models', label: 'Compare models' }],
   settings: [{ to: '/settings', label: 'Runs' }, { to: '/settings/review', label: 'Review' }, { to: '/settings/cost', label: 'Cost saving' }, { to: '/settings/alerts', label: 'Alerts' },
-    { to: '/settings/people', label: 'People', admin: true }],
+    { to: '/settings/people', label: 'People' }],
 }
 
 // Addresses of pages that became tabs, so old links still arrive.
@@ -87,16 +87,11 @@ const MOCK_APP: AppDef = {
   }),
 }
 
-// A reviewer and a second reviewer see only their own work. The walkthrough keeps the chapters for their pages.
-const REVIEWER_APP: AppDef = {
-  tag: 'Live', home: '/review',
-  nav: [{ title: 'Your work', items: [
-    { to: '/review', label: 'Review', icon: ListChecks },
-    { to: '/codebook', label: 'Codebook', icon: BookOpen },
-    { to: '/search', label: 'Search', icon: SearchIcon },
-  ] }],
-  tour: TOUR,
-}
+// A reviewer sees everything an administrator sees except the history log, and can read the settings but not change
+// them. The second reviewer sees only their own work.
+const forReviewer = (app: AppDef): AppDef => ({ ...app, tour: app.tour.filter((c) => c.route !== '/audit').map((c) => (c.route === null && c.name === 'Start'
+  ? { ...c, stops: [{ target: null, title: 'Your part of the tool', body: ['You are a reviewer. You can upload documents, run hospitals, review, give feedback, change the codebook and read every result. Settings can be read but are changed by an administrator, who also keeps the history log.'] }, ...c.stops.slice(1)] }
+  : c)) })
 const SECOND_APP: AppDef = {
   tag: 'Live', home: '/second',
   nav: [{ title: 'Your work', items: [
@@ -105,7 +100,7 @@ const SECOND_APP: AppDef = {
   ] }],
   tour: TOUR,
 }
-const ADMIN_ONLY = ['/review/agreement', '/codebook/suggestions', '/codebook/versions', '/search/ask']
+const ADMIN_ONLY = ['/audit']
 function forRole(app: AppDef, mock?: boolean): AppDef {
   const open = app.nav.flatMap((g) => g.items.map((i) => i.to))
   const tour = TOUR.filter((c) => c.route === null || (open.some((to) => c.route!.startsWith(to)) && !ADMIN_ONLY.includes(c.route!)))
@@ -171,7 +166,7 @@ export default function App() {
     <HashRouter>
       <Routes>
         <Route path="summary" element={<Summary />} />
-        {me.user.role === 'admin' ? <Route element={<Shell key={me.user.id} app={me.mock ? MOCK_APP : APP} me={me} onSignOut={load} />}>
+        {me.user.role !== 'second' ? <Route element={<Shell key={me.user.id} app={me.user.role === 'admin' ? (me.mock ? MOCK_APP : APP) : forReviewer(me.mock ? MOCK_APP : APP)} me={me} onSignOut={load} />}>
           <Route index element={<Home />} />
           <Route path="upload" element={<Upload />} />
           <Route path="classification" element={<Classification />} />
@@ -197,7 +192,7 @@ export default function App() {
             <Route path="ask" element={<Ask />} />
           </Route>
           <Route path="audit" element={<Hub tabs={TABS.audit} />}>
-            <Route index element={<History />} />
+            <Route index element={me.user.role === 'admin' ? <History /> : <Navigate to="/audit/costs" replace />} />
             <Route path="costs" element={<Costs />} />
             <Route path="models" element={<Models />} />
           </Route>
@@ -210,15 +205,7 @@ export default function App() {
           <Route path="codebook" element={<Hub tabs={TABS.codebook} />}><Route path=":view?" element={<Codebook />} /></Route>
           <Route path="*" element={<Navigate to="/second" replace />} />
         </Route>
-        : <Route element={<Shell key={me.user.id} app={forRole(REVIEWER_APP, me.mock)} me={me} onSignOut={load} />}>
-          <Route path="review" element={<Hub tabs={TABS.review} />}>
-            <Route index element={<Review />} />
-            <Route path="discuss" element={<Discuss />} />
-          </Route>
-          <Route path="codebook" element={<Hub tabs={TABS.codebook} />}><Route path=":view?" element={<Codebook />} /></Route>
-          <Route path="search" element={<Hub tabs={TABS.search} />}><Route index element={<Search />} /></Route>
-          <Route path="*" element={<Navigate to="/review" replace />} />
-        </Route>}
+        : null}
       </Routes>
     </HashRouter>
   )

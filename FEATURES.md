@@ -48,8 +48,8 @@ Each person signs in with their own account and sees only what their role needs.
 
 | Role | What they see and do |
 |---|---|
-| **Administrator** | Everything: uploads and runs, review, the feedback loop, the codebook with AI suggestions and versions, results, the report, search with Ask the data, the audit, and every setting. Only an administrator changes settings |
-| **Reviewer** | Review (with To discuss), the codebook to read, and Search passages |
+| **Administrator** | Everything, including the History log of every action, changing settings, sending a test alert, managing people and removing a hospital |
+| **Reviewer** | Every tab except History: uploads and runs, review, the feedback loop, the codebook and its AI suggestions, results, the report, search with Ask the data, costs and model comparison. Settings and People can be read but not changed |
 | **Second reviewer** | Only Second review, which holds the passages chosen for them, decided blind, and the codebook to read. They know they are the second reviewer |
 
 Administrators add people, change roles and remove people under Settings, People. A removed person's decisions stay in the history. In the mock, **Work as** at the bottom of the menu switches between Ada (administrator), Ben (reviewer) and Cara (second reviewer).
@@ -66,7 +66,7 @@ An item with several parts shows one row of tabs at the top, and every tab has i
 
 ## 4. Upload and runs
 
-*Who: administrator. Where: Upload and runs.*
+*Who: administrator or reviewer. Where: Upload and runs.*
 
 - **Upload starts the run.** Drop files or whole folders. Each file is filed to its hospital and document type by its name, for example `9_901_CHNA.pdf`.
 - **Kinds of file.** PDF, Word, PowerPoint, plain text and saved web pages, up to 80 MB each.
@@ -108,6 +108,8 @@ Rows left blank on the form stay blank. A table that does not add up is flagged,
 
 - **Priorities first.** Each document is read as a whole for its own list of priority needs. Every page is then classified knowing that list.
 - **Each passage gets** a domain, a mechanism, an activity type where the hospital acts, the exact sentence as evidence with its page, and a score for how sure the AI is.
+- **Scores come from meaning, not matching words.** The AI first says in one sentence what the passage means, judges how well that meaning fits the purpose of the code (core, edge or outside), reads the mechanism from the relationship described, and weighs the strongest reading against it. Anchors from 1.0 (unmistakable) to 0.0 (certainly not) define each part of the range, and any value between is allowed.
+- **Why this score.** Under every AI score, on Classification and in Review, the passage shows its reason: what it means, its fit to the code, the strongest doubt, and how the score was reached (for example, the AI's confidence, times 0.9 for an inferred mechanism, against the bar, so accepted or sent to a person). This is shown whether the passage was accepted automatically or sent to a person. It is hidden in the blind check.
 - **Who is speaking.** A resident's remark quoted in the report is not taken as the hospital's own priority.
 - **What the AI is given.** The codebook, the coding policy, and worked examples from people's past decisions that have passed the feedback test (see [section 11](#11-human-feedback-loop)).
 - **The passage table.** Every passage, with its score, its outcome and the page it came from. Thumbs up or thumbs down confirms or corrects an automatic passage from the table.
@@ -152,15 +154,15 @@ Rows left blank on the form stay blank. A table that does not add up is flagged,
 
 ## 10. Second review and reviewer agreement
 
-*Who: second reviewer, and the administrator. Where: Second review, and Review, Reviewer agreement.*
+*Who: second reviewer, and the administrator or reviewer. Where: Second review, and Review, Reviewer agreement.*
 
 - **Second review.** The second reviewer has their own screen. It holds only the passages sent to them, across all hospitals, each on its page, with neither the first decision nor the AI's answer.
 - **Two ways a passage is chosen.** A first reviewer sends it after deciding it. Or an administrator sends a random share (5%, 10%, 20% or 50%; 10% by default) of everything decided, for one hospital or all of them.
-- **Reviewer agreement** (administrator). Compares the codes the two people chose (domain and mechanism, or "not a finding"), with Cohen's kappa overall and by domain, and shows how many passages are still waiting.
+- **Reviewer agreement** (administrator or reviewer). Compares the codes the two people chose (domain and mechanism, or "not a finding"), with Cohen's kappa overall and by domain, and shows how many passages are still waiting.
 
 ## 11. Human feedback loop
 
-*Who: the computer, and the administrator. Where: Human feedback loop.*
+*Who: the computer, and the administrator or reviewer. Where: Human feedback loop.*
 
 **How the loop works.** Review decisions become worked examples the AI is shown. Each domain gets its own score bar from the decisions. Wording people write goes into the instructions, shown line by line with where it came from. One decided passage in five is **held out**: it is never used for teaching, so it can be used to measure the AI fairly.
 
@@ -188,14 +190,14 @@ Every test is recorded. Each one costs a few cents. When the switch is off, ever
 
 ## 12. Codebook
 
-*Who: administrator to change it, everyone to read it. Where: Codebook.*
+*Who: administrator or reviewer to change it, second reviewer to read it. Where: Codebook.*
 
 | Tab | What it holds |
 |---|---|
 | **Current codebook** | Edit in place, add a domain, and try new wording on real pages before saving. Each save is a new version. A mark shows each domain that differs from the original |
 | **Original codebook** | The codebook as the team wrote it, read-only, marked where the current one differs |
-| **AI suggestions** (administrator) | Suggestions in two groups kept apart, described below |
-| **Versions** (administrator) | Every version, what changed and who saved it. Re-code only the hospitals you select, reading only the pages a change touches |
+| **AI suggestions** (administrator or reviewer) | Suggestions in two groups kept apart, described below |
+| **Versions** (administrator or reviewer) | Every version, what changed and who saved it. Re-code only the hospitals you select, reading only the pages a change touches |
 | **Coding policy** | The team's decisions about hard cases, given to the AI with every page |
 
 **How AI suggestions are made.** Passages that no code fits are grouped. The AI is given the **complete codebook**: every definition, and what counts and what does not. It must say, for each group, whether it is a change to a named existing code or a new code. No fuzzy matching on names is used.
@@ -207,7 +209,7 @@ Nothing changes until an administrator accepts a suggestion. Accepting one makes
 
 ## 13. Hospital profile
 
-*Who: administrator. Where: Hospital profile.*
+*Who: administrator or reviewer. Where: Hospital profile.*
 
 | Tab | What it shows |
 |---|---|
@@ -222,7 +224,7 @@ A one-page printable summary is also available for each hospital.
 
 ## 14. Across hospitals
 
-*Who: administrator. Where: Across hospitals.*
+*Who: administrator or reviewer. Where: Across hospitals.*
 
 - **Domains and hospitals.** A map, and the table of codes by hospital.
 - **Other measures.** Why needs are declined, actions since the last assessment, needs only the community voiced, and text shared within a health system.
@@ -230,7 +232,7 @@ A one-page printable summary is also available for each hospital.
 
 ## 15. Report
 
-*Who: administrator, with the AI writing the text. Where: Report.*
+*Who: administrator or reviewer, with the AI writing the text. Where: Report.*
 
 - **One hospital or all of them,** narrowed to a state or a setting if wanted.
 - **The depth of the sample AHA report:**
@@ -248,11 +250,11 @@ A one-page printable summary is also available for each hospital.
 *Who: administrator and reviewer. Where: Search.*
 
 - **Search passages.** Find any classified passage by words, domain, mechanism or hospital.
-- **Ask the data** (administrator). Ask a question in words. The AI answers from the stored results and shows the table and quotes it used.
+- **Ask the data** (administrator or reviewer). Ask a question in words. The AI answers from the stored results and shows the table and quotes it used.
 
 ## 17. Document audit
 
-*Who: administrator. Where: Document audit.*
+*Who: administrator only. Where: Document audit (History).*
 
 - **History.** Every action, by whom and when.
 - **Costs.** Spending by task, hospital and day, and an estimate for the whole sample.
@@ -260,14 +262,14 @@ A one-page printable summary is also available for each hospital.
 
 ## 18. Settings
 
-*Who: administrator. Where: Settings.*
+*Who: administrator to change, reviewer to read. Where: Settings.*
 
 | Tab | What it holds |
 |---|---|
 | **Runs** | Start the run by itself, the model, reading pages from pictures, community-only needs, and the gap check |
 | **Review** | The checks before review, one decision for identical passages, the audit share, the feedback checker and the blind check |
 | **Cost saving** | Batch runs, the cheap first reading, and the spending cap |
-| **Alerts** | Slack and email alerts |
+| **Alerts** | Slack and email alerts, with a separate list of people for each kind of email |
 | **People** | Accounts and roles |
 
 ---
@@ -293,8 +295,9 @@ The default is what a new installation starts with.
 | Send runs as a batch | Cost saving | Off | Half price, answered within a day | Saves about half of classifying |
 | A cheap first reading of every page | Cost saving | Off | The cheapest model skips pages with nothing to classify | Saves a little |
 | Spending cap | Cost saving | None | A total the tool will not spend past. A call that could go over is refused | Protects the budget |
-| Alerts by Slack or email | Alerts | Not set up | A failed run, or a run stopped by the cap, is posted at once | None |
-| Also alert when a run finishes | Alerts | Off | A note for every finished run | None |
+| Alerts by Slack or email | Alerts | Not set up | A failed run, or a run stopped by the cap, always goes to the people chosen for problem alerts | None |
+| Run finished and pending review | Alerts | Off | Tells the chosen people a run is done and lists what a reviewer needs to do: classify and give feedback, check the AI's codebook suggestions, and raise anything unclear | None |
+| Admin tasks after a run | Alerts | Off | A separate email for administrators: codebook suggestions, Schedule H mismatches, gaps, the 501(r) checklist, held-back feedback, second review and the report | None |
 | Random share for the second reviewer | Review, Reviewer agreement (a button) | 10% | Sends a random share of decided passages to the second reviewer | People's time |
 
 ## Built-in safeguards

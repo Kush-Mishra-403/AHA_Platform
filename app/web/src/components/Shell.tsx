@@ -42,7 +42,7 @@ export default function Shell({ app, me, onSignOut }: { app: AppDef; me: Me; onS
   const page = useRef<HTMLDivElement>(null)
   const current = app.nav.flatMap((g) => g.items.map((i) => ({ ...i, group: g.title }))).find((i) => pathname.startsWith(i.to))
 
-  const role = me.user!.role, admin = role === 'admin'
+  const role = me.user!.role, admin = role !== 'second'     // reviewers see the overview, runs and spending too
   const refresh = () => {
     if (role === 'second') return                  // the second reviewer's page asks for its own list, across hospitals
     api.hospitals().then((rows) => {

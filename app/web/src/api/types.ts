@@ -28,6 +28,7 @@ export interface Finding {
   route: 'accept' | 'review'; audit: boolean; reasons: string[]
   final: 'accepted' | 'rejected' | 'pending'; reviewed: boolean; decision?: string; review_note?: string
   held_out?: boolean; meaning_supported?: boolean | null; meaning_reason?: string; model: string
+  meaning?: string; fit?: string; against?: string; score_why?: string   // the AI's reason for its score, and how the score was reached
   /** A name for the passage that stays the same after a recompute; decisions and notes are saved under it. */
   key: string
   /** Where the quote sits on the page picture: boxes as fractions of the page (x0, y0, x1, y1). */

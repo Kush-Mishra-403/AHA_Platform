@@ -129,3 +129,24 @@ export function NoRun({ status, error }: { status?: number; error: string }) {
   if (status === 404) return <div className="empty"><b>Nothing to show yet</b>This page shows the hospital that is open, once it has been run. Upload its documents and the run starts by itself. <Link to="/upload">Go to Upload and runs</Link></div>
   return <Failed error={error} />
 }
+
+/** The AI's reason for its score: what the passage means, how well it fits the code, the strongest doubt, and how the
+ *  score was reached against the bar. Shown for every AI finding, accepted or sent to a person; never in blind review. */
+export function ScoreWhy({ f }: { f: { meaning?: string; fit?: string; against?: string; score_why?: string; note?: string } }) {
+  if (!f.meaning && !f.score_why && !f.note) return null
+  const doubt = f.against && !/^none\.?$/i.test(f.against.trim()) ? f.against : 'None given'
+  return (
+    <div className="score-why mt">
+      <h3>Why this score</h3>
+      {f.meaning ? (
+        <dl className="dl" style={{ marginTop: 8 }}>
+          <dt>What it means</dt><dd>{f.meaning}</dd>
+          {f.fit && <><dt>Fit to the code</dt><dd>{f.fit}</dd></>}
+          <dt>Doubt</dt><dd>{doubt}</dd>
+          {f.note && <><dt>AI's note</dt><dd>{f.note}</dd></>}
+        </dl>
+      ) : f.note ? <p className="sub">The AI's note: {f.note} <span className="muted">(classified before reasons were given)</span></p> : null}
+      {f.score_why && <p className="small muted" style={{ marginTop: 8 }}>{f.score_why}</p>}
+    </div>
+  )
+}

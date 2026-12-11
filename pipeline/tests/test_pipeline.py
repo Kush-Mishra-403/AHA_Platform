@@ -700,3 +700,44 @@ def test_schedule_h_parts_two_and_three_are_read_and_checked():
     amounts = {x["line"]: x["amount"] for x in got["lines"]}
     assert amounts == {"2": 637154.0, "5": 18660065.0, "6": 25929206.0, "7": -7269141.0}      # line 3 is blank; a shortfall keeps its sign
     assert got["checks"]["medicare"] is True and not got["needs_review"]
+
+
+def test_a_codebook_suggestion_cut_off_at_its_limit_does_not_stop_the_run(tmp_path):
+    from commonthread.ledger import Gateway
+    from commonthread.providers.base import Response, Usage
+    from commonthread.stages import codebook_loop
+
+    class CutOff:
+        def call(self, *args, **kwargs):
+            return Response(data={}, usage=Usage(output_tokens=6000), model="m", stop_reason="max_tokens")
+
+    book = {"domains": [{"id": "food", "name": "Food", "definition": "d", "include": "", "exclude": ""}]}
+    assert codebook_loop.propose([{"id": "p1", "text": "a passage", "doc_type": "CHNA", "page": 1}], CutOff(), book) == []
+    gateway = Gateway({"budget": {"state_dir": str(tmp_path)}}, {"models": {}, "batch_discount": 0.5})
+    gateway._store("k", Response(data={}, usage=Usage(), model="m", stop_reason="max_tokens"), 0.1, "concept_induction")
+    assert "k" not in gateway.saved and not (tmp_path / "answers" / "k.json").exists()
+
+
+# -- the reason for each score ------------------------------------------------------------------
+
+def test_confidence_is_judged_by_meaning_and_every_finding_carries_its_reason():
+    _, book, _ = load_all()
+    text = coding.build_system(book, None, 40)
+    assert "Read for meaning, never for matching words." in text and "0.85 Clear and core" in text
+    row = coding.coding_schema(book)["properties"]["rows"]["items"]
+    assert {"meaning", "fit", "against"} <= set(row["required"])
+    record = demo_run()
+    found = record["findings"]
+    assert found and all(f.get("meaning") and f.get("fit") and f.get("against") for f in found)
+    for f in found:                                   # accepted and sent to a person alike
+        assert f["score_why"].startswith("AI's confidence") and f"score {f['score']:.2f}, bar {f['threshold']:.2f}" in f["score_why"]
+        assert ("accepted automatically" in f["score_why"]) == (f["route"] == "accept")
+
+
+def test_the_score_steps_follow_the_score():
+    f = {"id": "IS-p2-1", "domain": "food", "mechanism": "internal", "quote": "We run a food pantry for families in need.",
+         "confidence": 0.9, "check": "tolerant", "inferred": True, "ocr": True, "flags": []}
+    out = routing.route([f], {}, 0.6, 0.0)[0]
+    assert out["score"] == round(0.9 * 0.85 * 0.9 * 0.9, 3)
+    assert out["score_why"] == ("AI's confidence 0.90; x 0.85 quote matched only loosely; x 0.9 mechanism inferred, not stated; "
+                                "x 0.9 page text read from a picture = score 0.62, bar 0.60: accepted automatically.")

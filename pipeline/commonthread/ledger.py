@@ -65,6 +65,10 @@ class Gateway:
         return None
 
     def _store(self, key: str, response: Response, usd: float, task: str) -> None:
+        if response.stop_reason == "max_tokens" or not response.data:      # cut off or unreadable: paid for, never reused
+            if self.state_dir:
+                (self.state_dir / "spend.json").write_text(json.dumps({"usd": round(self.spent, 6)}), encoding="utf-8")
+            return
         self.saved[key] = response
         if not self.state_dir:
             return

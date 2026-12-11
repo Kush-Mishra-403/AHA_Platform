@@ -14,7 +14,7 @@ from pathlib import Path
 from flask import Flask, Response, abort, jsonify, request, send_file, send_from_directory, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from . import checker, report, config, features, ingest, insights, jobs
+from . import checker, report, config, features, ingest, insights, jobs, messages
 from .db import DB
 from commonthread.ledger import BudgetError
 from commonthread.stages import coding
@@ -127,7 +127,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(ok=True)
 
     @app.get("/api/users")
-    @signed_in(admin=True)
+    @signed_in()
     def users(user):
         return jsonify(db.all("SELECT id, name, email, role, created FROM users ORDER BY created"))
 
@@ -200,7 +200,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(hospital_rows())
 
     @app.patch("/api/hospitals/<hid>")
-    @signed_in(admin=True)
+    @signed_in()
     def change_hospital(user, hid):
         b = body()
         for field in ("name", "state", "setting", "system_name"):
@@ -258,7 +258,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return [worker.queue(h, user) for h in ready]
 
     @app.post("/api/upload")
-    @signed_in(admin=True)
+    @signed_in()
     def upload(user):
         files, paths = request.files.getlist("files"), request.form.getlist("paths")
         if not files:
@@ -275,7 +275,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(files=results, runs=start(touched, user), auto_start=bool(db.setting("auto_start", True)), has_key=config.has_key())
 
     @app.post("/api/fetch")
-    @signed_in(admin=True)
+    @signed_in()
     def fetch(user):
         b = body()
         if config.STANDALONE:
@@ -298,7 +298,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify([{**s, "added": all(db.one("SELECT 1 FROM hospitals WHERE id = ?", h["id"]) for h in s["hospitals"])} for s in sample_sets()])
 
     @app.post("/api/samples/<sid>")
-    @signed_in(admin=True)
+    @signed_in()
     def add_sample(user, sid):
         """File a folder of invented documents exactly as an upload would, and start its runs."""
         chosen = next((s for s in sample_sets() if s["id"] == sid), None)
@@ -318,7 +318,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(files=results, runs=start(touched, user), auto_start=bool(db.setting("auto_start", True)), has_key=config.has_key())
 
     @app.patch("/api/documents/<int:did>")
-    @signed_in(admin=True)
+    @signed_in()
     def change_document(user, did):
         b, doc = body(), db.one("SELECT * FROM documents WHERE id = ?", did)
         if not doc:
@@ -334,7 +334,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(ok=True)
 
     @app.delete("/api/documents/<int:did>")
-    @signed_in(admin=True)
+    @signed_in()
     def delete_document(user, did):
         doc = db.one("SELECT * FROM documents WHERE id = ?", did)
         if doc:
@@ -350,7 +350,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(runs=rows, active=sum(r["status"] in ("queued", "running", "waiting") for r in rows))
 
     @app.post("/api/hospitals/<hid>/run")
-    @signed_in(admin=True)
+    @signed_in()
     def run_hospital(user, hid):
         if not config.has_key():
             return jsonify(error="No model key is set on the server (ANTHROPIC_API_KEY), so nothing can be run."), 400
@@ -359,7 +359,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(run=rid)
 
     @app.post("/api/runs/<int:rid>/stop")
-    @signed_in(admin=True)
+    @signed_in()
     def stop_run(user, rid):
         worker.stop(rid)
         db.log(user, "run stopped", "", run=rid)
@@ -377,7 +377,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         h = db.one("SELECT * FROM hospitals WHERE id = ?", hid)
         r["hospital"].update(name=h["name"], state=h["state"], stratum=h["setting"], beds=h["beds"])
         r["notes"] = db.all("SELECT n.*, u.name AS by_name FROM notes n LEFT JOIN users u ON u.id = n.by WHERE hospital_id = ? ORDER BY at", hid)
-        return jsonify(jobs.for_review(db, hid, r))
+        return jsonify(jobs.for_review(db, hid, jobs.explain_scores(r)))
 
     @app.get("/api/page/<int:fid>/<int:no>")
     @signed_in(second=True)
@@ -460,37 +460,37 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(changes=insights.effects(db), unsure=insights.unsure(db), audit=insights.agreement_audit(db), blind=insights.blind_check(db), checker=checker.state(db))
 
     @app.post("/api/feedback/check")
-    @signed_in(admin=True)
+    @signed_in()
     def feedback_check(user):
         """Test the waiting feedback now, and merge it or hold it back."""
         return jsonify(checker.run(db, user, reason="asked"))
 
     @app.post("/api/feedback/check/use")
-    @signed_in(admin=True)
+    @signed_in()
     def feedback_use(user):
         return jsonify(checker.use_anyway(db, user))
 
     @app.post("/api/feedback/lesson")
-    @signed_in(admin=True)
+    @signed_in()
     def feedback_lesson(user):
         """Stop giving one review decision to the AI as a lesson, or give it again. The decision stays in the results."""
         b = body()
         return jsonify(insights.skip_lesson(db, b.get("hospital_id", ""), b.get("key", ""), bool(b.get("used")), user))
 
     @app.post("/api/feedback/edit")
-    @signed_in(admin=True)
+    @signed_in()
     def feedback_edit(user):
         out = insights.edit_effect(db, body(), user)
         return (jsonify(out), 400) if out.get("error") else jsonify(out)
 
     @app.post("/api/feedback/restore")
-    @signed_in(admin=True)
+    @signed_in()
     def feedback_restore(user):
         out = insights.restore(db, user, undo=bool(body().get("undo")))
         return (jsonify(out), 400) if out.get("error") else jsonify(out)
 
     @app.post("/api/feedback/remove")
-    @signed_in(admin=True)
+    @signed_in()
     def feedback_remove(user):
         out = insights.remove_effect(db, body(), user)
         return (jsonify(out), 400) if out.get("error") else jsonify(out)
@@ -558,7 +558,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(ok=True)
 
     @app.post("/api/second/random")
-    @signed_in(admin=True)
+    @signed_in()
     def second_random(user):
         """Choose a random share of the decided passages that are not yet chosen, in one hospital or in all of them."""
         b = body()
@@ -635,7 +635,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(features.versions(db))
 
     @app.put("/api/codebook")
-    @signed_in(admin=True)
+    @signed_in()
     def save_codebook(user):
         b = body()
         new, old = b.get("codebook") or {}, db.codebook()
@@ -690,7 +690,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(features.impact(db))
 
     @app.post("/api/codebook/recode")
-    @signed_in(admin=True)
+    @signed_in()
     def recode(user):
         chosen, queued = set(body().get("hospital_ids") or []), []
         for h in features.impact(db)["hospitals"]:
@@ -710,13 +710,13 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(open=features.suggestions(db), by_domain=counts, flags=insights.definition_flags(db))
 
     @app.post("/api/codebook/suggest")
-    @signed_in(admin=True)
+    @signed_in()
     def suggest(user):
         b = body()
         return jsonify(features.suggest_wording(db, b.get("domain", ""), user, "disagreement" if b.get("origin") == "disagreement" else "review"))
 
     @app.post("/api/codebook/suggestions/<int:sid>")
-    @signed_in(admin=True)
+    @signed_in()
     def settle_suggestion(user, sid):
         b, s = body(), db.one("SELECT * FROM suggestions WHERE id = ?", sid)
         if not s or s["status"] != "open":
@@ -736,7 +736,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(ok=True)
 
     @app.post("/api/codebook/try")
-    @signed_in(admin=True)
+    @signed_in()
     def try_definition(user):
         b = body()
         domain = b.get("domain") or {}
@@ -750,7 +750,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
 
     # ---------------------------------------------------------------- compare with human coding (B)
     @app.post("/api/hospitals/<hid>/human")
-    @signed_in(admin=True)
+    @signed_in()
     def upload_sheet(user, hid):
         item = request.files.get("file")
         if not item:
@@ -772,7 +772,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(features.agreement_with_sheet(db, hid))
 
     @app.delete("/api/hospitals/<hid>/human")
-    @signed_in(admin=True)
+    @signed_in()
     def drop_sheet(user, hid):
         db.run("DELETE FROM human_codes WHERE hospital_id = ?", hid)
         return jsonify(ok=True)
@@ -800,7 +800,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return Response(makers[name](), mimetype="text/csv", headers={"Content-Disposition": f'attachment; filename="{name}.csv"'})
 
     @app.post("/api/ask")
-    @signed_in(admin=True)
+    @signed_in()
     def ask(user):
         q = (body().get("question") or "").strip()
         if not q:
@@ -822,24 +822,24 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return q.get("hospital_id", "") or "", q.get("state", "") or "", q.get("setting", "") or ""
 
     @app.get("/api/report")
-    @signed_in(admin=True)
+    @signed_in()
     def report_data(user):
         hid, state, setting = report_scope()
         return jsonify(data=report.build(db, hid, state, setting), text=report.stored(db, hid, state, setting))
 
     @app.post("/api/report/write")
-    @signed_in(admin=True)
+    @signed_in()
     def report_write(user):
         out = report.write(db, *report_scope(), user=user)
         return (jsonify(out), 400) if out.get("error") else jsonify(out)
 
     @app.get("/api/costs")
-    @signed_in(admin=True)
+    @signed_in()
     def costs(user):
         return jsonify(features.costs(db, request.args.get("hospitals", default=460, type=int)))
 
     @app.post("/api/hospitals/<hid>/compare")
-    @signed_in(admin=True)
+    @signed_in()
     def compare(user, hid):
         b, r = body(), db.record(hid)
         if not r:
@@ -858,7 +858,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
 
     # ---------------------------------------------------------------- the same pages again, a pilot, and the added measures
     @app.post("/api/hospitals/<hid>/stability")
-    @signed_in(admin=True)
+    @signed_in()
     def stability_start(user, hid):
         b, r = body(), db.record(hid)
         if not r:
@@ -883,7 +883,7 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
         return jsonify(insights.pilot(db, max(1, min(request.args.get("per_group", default=3, type=int), 10)), request.args.get("seed", default=1, type=int)))
 
     @app.post("/api/pilot")
-    @signed_in(admin=True)
+    @signed_in()
     def pilot_start(user):
         if not config.has_key():
             return jsonify(error="No model key is set on the server (ANTHROPIC_API_KEY), so nothing can be run."), 400
@@ -921,6 +921,8 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
             db.set_setting("auto_start", bool(b["auto_start"]))
         if b.get("coding_model") in config.CODING_MODELS:
             db.set_setting("coding_model", b["coding_model"])
+        if "analysis_model" in b:
+            db.set_setting("analysis_model", b["analysis_model"] if b["analysis_model"] in config.CODING_MODELS else None)
         if isinstance(b.get("features"), dict):
             saved = dict(db.setting("features", {}) or {})
             for k, v in b["features"].items():
@@ -930,7 +932,15 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
                     saved[k] = bool(v)
             db.set_setting("features", saved)
         if isinstance(b.get("alerts"), dict):
-            db.set_setting("alerts", {k: b["alerts"].get(k, "") for k in ("slack_webhook", "smtp_host", "smtp_port", "smtp_user", "email_from", "email_to", "on_finish")})
+            given = b["alerts"]
+            saved = {k: given.get(k, "") for k in jobs.ALERT_KEYS if not k.endswith("_people") and not k.startswith("on_")}
+            saved["on_finish"], saved["on_admin"] = bool(given.get("on_finish")), bool(given.get("on_admin"))
+            for kind in jobs.ALERT_KINDS:
+                if f"{kind}_people" in given or f"{kind}_extra" in given:
+                    saved[f"{kind}_people"] = [int(i) for i in given.get(f"{kind}_people") or [] if str(i).isdigit()]
+                else:
+                    saved.pop(f"{kind}_extra", None)          # an older page that knows only "Send to": keep its meaning
+            db.set_setting("alerts", saved)
         db.log(user, "settings changed", "", fields=sorted(b))
         return jsonify(ok=True)
 
@@ -939,7 +949,10 @@ def create_app(data_dir: Path | None = None, start_worker: bool = True) -> Flask
     def test_alert(user):
         if config.STANDALONE:
             return jsonify(mock="Nothing can be sent from the shareable mock. In the live version this sends a test message to the Slack channel and the email address set above.")
-        return jsonify(jobs.alert(db, "Test alert from Common Thread", f"Sent by {user['name']}. Alerts are set up correctly if you can read this."))
+        cfg = db.setting("alerts", {}) or {}
+        return jsonify(jobs.send(db, messages.test(user["name"], jobs.recipients(db, "problem"),
+                                                   jobs.recipients(db, "finish") if cfg.get("on_finish") else None,
+                                                   jobs.recipients(db, "admin") if cfg.get("on_admin") else None)))
 
     # ---------------------------------------------------------------- the web app
     @app.get("/")

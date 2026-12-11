@@ -126,6 +126,11 @@ def pipeline_config(db, coding_model_for_run: str | None = None, batch: bool = F
         settings["routing"]["report"] = {"provider": "anthropic", "model": "claude-sonnet-5-5", "effort": "medium", "batch": False, "max_tokens": 8000}
         for task in ("coding", "reconsider"):         # the first model, and the same model when it answers an argument
             settings["routing"][task]["model"] = coding_model_for_run or main
+        analysis = db.setting("analysis_model")      # optional: every other task the default model does moves to this one
+        if analysis in CODING_MODELS:
+            for task, route in settings["routing"].items():
+                if task not in ("coding", "reconsider") and route.get("provider") == "anthropic" and route.get("model") == DEFAULT_CODING:
+                    route["model"] = analysis
     else:
         for task in ("wording",):
             settings["routing"][task] = {"provider": "mock", "model": "mock-coder", "effort": "low", "batch": False}

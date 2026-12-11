@@ -167,7 +167,7 @@ def run_packet(hospital: dict, files: list[dict], settings: dict, codebook: dict
         looked = second.second_look(routed, documents, gateway, codebook, features, own_needs,
                                     progress=lambda done, total: tell("Reading unsure passages again", done, total))
         if any("second_look" in f for f in looked):
-            findings = [{k: v for k, v in f.items() if k not in ("score", "threshold", "route", "audit", "reasons", "label_only", "settled_by")} for f in looked]
+            findings = [{k: v for k, v in f.items() if k not in ("score", "threshold", "route", "audit", "reasons", "label_only", "settled_by", "score_why")} for f in looked]
             routed = route(findings, thresholds or {})
 
     # 10 review ------------------------------------------------------------------------

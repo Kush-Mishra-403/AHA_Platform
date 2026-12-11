@@ -31,7 +31,7 @@ LIVE_ROUTING = {
     "coding":            {"provider": "anthropic", "model": "claude-sonnet-5-5", "effort": "medium", "batch": False, "max_tokens": 8000},
     "document_facts":    {"provider": "anthropic", "model": "claude-sonnet-5-5", "effort": "medium", "batch": False, "max_tokens": 8000},
     "meaning_check":     {"provider": "anthropic", "model": "claude-haiku-5-5",  "effort": "medium", "batch": False, "max_tokens": 2000},
-    "concept_induction": {"provider": "anthropic", "model": "claude-sonnet-5-5", "effort": "medium", "batch": False, "max_tokens": 6000},
+    "concept_induction": {"provider": "anthropic", "model": "claude-sonnet-5-5", "effort": "medium", "batch": False, "max_tokens": 16000},
     # The optional readings. The gate and the second look are small jobs for the cheapest model; the strongest model
     # reads only what is about to go to a person, or argues against a code when that setting is on.
     "page_gate":         {"provider": "anthropic", "model": "claude-haiku-5-5",  "effort": "low",    "batch": False, "max_tokens": 2000},

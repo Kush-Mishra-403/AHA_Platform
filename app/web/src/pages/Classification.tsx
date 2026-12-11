@@ -5,7 +5,7 @@ import { type Verdict, api, useData } from '../api'
 import type { Codebook, Finding } from '../api/types'
 import PageView from '../components/PageView'
 import { useApp } from '../components/Shell'
-import { CountUp, Loading, NoRun, PageHead, Seg } from '../components/ui'
+import { CountUp, Loading, NoRun, PageHead, ScoreWhy, Seg } from '../components/ui'
 
 const CHECK: Record<Finding['check'], string> = {
   exact: 'Found on the page, word for word',
@@ -169,7 +169,6 @@ export default function Classification() {
             <blockquote className="quote mt">{f.quote}</blockquote>
             <Thumbs f={f} hospital={r.hospital.id} codebook={codebook} reload={run.reload} />
             {f.label_only && <p className="sub">This quote is a label, not a sentence.{f.above ? <> On the page it sits under: <b>{f.above}</b></> : ''} A label is accepted automatically only when it names one of the hospital's own priorities.</p>}
-            {f.note && <p className="sub">The AI's note: {f.note}</p>}
             <h3 className="mt">How it was decided</h3>
             <dl className="dl mt">
               <dt>Quote check</dt><dd>{f.check === 'not_found' ? <span className="badge bad">{CHECK[f.check]}</span> : CHECK[f.check]}</dd>
@@ -183,6 +182,7 @@ export default function Classification() {
               <dt>Score</dt><dd><b>{f.score.toFixed(2)}</b> against a bar of {f.threshold.toFixed(2)}</dd>
             </dl>
             <div className="score-bar mt"><i style={{ width: `${f.score * 100}%` }} /><em style={{ left: `${f.threshold * 100}%` }} /></div>
+            <ScoreWhy f={f} />
             {f.reasons.length > 0 && <div className="row" style={{ marginTop: 12 }}>{f.reasons.map((x) => <span key={x} className={`badge ${x.includes('not in the document') ? 'bad' : 'warn'}`}>{x}</span>)}</div>}
             <p className="sub">{f.route === 'accept' && !f.reviewed ? `Accepted automatically${f.settled_by ? `, after it was read again by ${f.settled_by}` : ''}. It counts in the results unless a person overturns it.`
               : f.reviewed ? <>Decided by {f.reviewer || 'a reviewer'}: {f.final}. <Link to="/review">Open Review</Link> to change it.</>
